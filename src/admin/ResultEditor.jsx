@@ -6,6 +6,7 @@ import { csvToTable, tableToCSV, nowDhaka } from '../csv.js'
 import { findKeyColumn, findStatusColumn, findClassColumn, findNameColumn, findMeritColumn, norm, statusKind } from '../useResults.js'
 import { readResult, writeResult, deleteResult, actionsUrl } from './github.js'
 import { useNow } from '../useNow.js'
+import { TEMPLATES, guideRows, normalizeTable, checkFormat } from './resultFormat.js'
 import './resultEditor.css'
 
 // Admin editor for one result file (public/results/<id>.json):
@@ -13,12 +14,8 @@ import './resultEditor.css'
 // a form to add or edit one student, and publish/discard.
 
 const en = (v) => (v && typeof v === 'object' ? v.en : v)
-// Columns of a new list and of the CSV template, by kind of result
-const startColumns = (kind) => (kind === 'admission'
-  ? ['Roll', 'Name', 'Class', 'Merit Position', 'Status']
-  : ['Class', 'Roll', 'Name', 'Total Marks', 'Result', 'Merit Position'])
-// Example values for the template's Status column, by kind of result
-const statusExamples = (kind) => (kind === 'admission' ? 'Status: Selected, Waiting or Not selected' : 'Result: Pass or Fail')
+// Columns of a new empty list, by kind of result
+const startColumns = (kind) => TEMPLATES[kind === 'admission' ? 'admission' : 'simple'].columns
 const draftKey = (id) => `mhs-draft-${id}`
 const loadDraft = (id) => { try { return JSON.parse(localStorage.getItem(draftKey(id))) } catch { return null } }
 const saveDraft = (id, data, baseSha) => localStorage.setItem(draftKey(id), JSON.stringify({ data, baseSha, savedAt: Date.now() }))
@@ -63,6 +60,81 @@ function untilText(iso, now) {
   if (ms <= 0) return 'open now'
   const m = Math.round(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60)
   return `in ${d ? `${d} d ` : ''}${h ? `${h} h ` : ''}${d ? '' : `${m % 60} min`}`.trim()
+}
+
+/* ---------------- File format: guide and check ---------------- */
+
+// Which template(s) to offer: admission has one, exams a simple one and the full marks sheet.
+function TemplateButtons({ kind, onDownload }) {
+  if (kind === 'admission') {
+    return <button className="secondary" onClick={() => onDownload('admission')}><Icon name="download" /> Download template</button>
+  }
+  return (
+    <div className="ff-templates">
+      <button type="button" className="ff-tpl" onClick={() => onDownload('full')}>
+        <Icon name="download" />
+        <span><b>Full marks sheet</b><small>All subjects (Bangla 1st Written, MCQ, Total, Result…). Students get the printable result card. Use for half-yearly and final exams.</small></span>
+      </button>
+      <button type="button" className="ff-tpl" onClick={() => onDownload('simple')}>
+        <Icon name="download" />
+        <span><b>Simple</b><small>Total marks and Pass/Fail only. No printable card. Good for a quiz or surprise test.</small></span>
+      </button>
+    </div>
+  )
+}
+
+// The columns table: what each column is for, whether it's needed, an example.
+function FormatGuide({ kind, onDownload }) {
+  return (
+    <div className="ff-guide">
+      <ol className="ff-steps">
+        <li><b>Download a template</b> and open it in Excel.</li>
+        <li><b>One row per {kind === 'admission' ? 'applicant' : 'student'}.</b> Keep the column names in the first row as they are. Delete the EXAMPLE rows.</li>
+        <li><b>Save as “CSV UTF-8 (Comma delimited)”</b> (Excel: File → Save As → choose that type), then press <b>Import</b>.</li>
+      </ol>
+      <TemplateButtons kind={kind} onDownload={onDownload} />
+      <div className="ff-table-wrap">
+        <table className="ff-table">
+          <thead><tr><th>Column</th><th>Needed</th><th>What to write</th><th>Example</th></tr></thead>
+          <tbody>
+            {guideRows(kind).map(([col, need, what, eg]) => (
+              <tr key={col}>
+                <td data-label="Column"><code>{col}</code></td>
+                <td data-label="Needed">{need ? <span className="ff-need">Required</span> : <span className="muted">Optional</span>}</td>
+                <td data-label="What to write">{what}</td>
+                <td data-label="Example" className="ff-eg">{eg}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="muted small">Column names in Bangla (রোল, নাম, শ্রেণি, ফলাফল, মেধাস্থান…) are renamed automatically when you import. Extra columns are kept and shown in each student's details.</p>
+    </div>
+  )
+}
+
+// After import: what the website will read from the file, and what to fix before publishing.
+function FormatCheck({ check, kind }) {
+  const issues = check.problems.filter((p) => p.level !== 'info')
+  const notes = check.problems.filter((p) => p.level === 'info')
+  return (
+    <div className={`ff-check ${check.blocking ? 'bad' : issues.length ? 'warn' : 'ok'}`}>
+      <div className="ff-check-head">
+        <Icon name={check.blocking ? 'warning' : issues.length ? 'info' : 'check'} />
+        <b>{check.blocking ? 'Fix this before publishing' : issues.length ? 'Check these' : 'File format looks right'}</b>
+        <span className="ff-roles">
+          {check.roles.filter(([, c]) => c).map(([label, c]) => <span key={label} className="ri-chip" title={`Read from the “${c}” column`}>{label}: {c}</span>)}
+          {kind !== 'admission' && <span className={`ri-chip ${check.card ? '' : 'off'}`}>Result card: {check.card ? 'yes' : 'no'}</span>}
+        </span>
+      </div>
+      {(issues.length > 0 || notes.length > 0) && (
+        <ul>
+          {issues.map((p, i) => <li key={i} className={p.level}>{p.text}</li>)}
+          {notes.map((p, i) => <li key={`n${i}`} className="info">{p.text}</li>)}
+        </ul>
+      )}
+    </div>
+  )
 }
 
 /* ---------------- Student form (add / edit one row) ---------------- */
@@ -163,7 +235,7 @@ export default function ResultEditor({ config }) {
   const [cls, setCls] = useState('') // '' = all classes
   const [verdict, setVerdict] = useState('') // '' | 'ok' | 'wait' | 'bad'
   const [onlyIssues, setOnlyIssues] = useState(false)
-  const [modal, setModal] = useState(null) // {publish} | 'unpublish' | 'discard' | {deleteRow}
+  const [modal, setModal] = useState(null) // {publish} | 'unpublish' | 'discard' | {deleteRow} | 'format'
   const [busy, setBusy] = useState(false)
   const [flash, setFlash] = useState(null)
   const fileRef = useRef(null)
@@ -259,16 +331,19 @@ export default function ResultEditor({ config }) {
     return o
   }, [main, rows, keyCol])
 
+  const format = useMemo(() => checkFormat(columns, rows, config.kind), [columns, rows, config.kind])
+
   /* actions */
   const importCSV = async (e) => {
     const f = e.target.files?.[0]
     e.target.value = ''
     if (!f) return
     try {
-      const { columns: cols, rows: rs } = csvToTable(await f.text())
+      const { columns: cols, rows: rs, renamed } = normalizeTable(csvToTable(await f.text()), config.kind)
       update({ title: working?.title || en(config.title), subtitle: working?.subtitle || '', columns: cols, rows: rs })
       setCls(''); setQuery(''); setVerdict(''); setOnlyIssues(false)
-      setFlash({ kind: 'ok', text: `Imported ${rs.length} students from ${f.name}. Review them, then publish.` })
+      const ren = renamed.length ? ` Renamed columns: ${renamed.map(([a, b]) => `${a} → ${b}`).join(', ')}.` : ''
+      setFlash({ kind: 'ok', text: `Imported ${rs.length} students from ${f.name}.${ren} Check the file format box, review, then publish.` })
     } catch (err) {
       setFlash({ kind: 'bad', text: `Import failed: ${err.message}` })
     }
@@ -283,12 +358,13 @@ export default function ResultEditor({ config }) {
     URL.revokeObjectURL(a.href)
   }
 
-  // Header-only CSV for Excel; the BOM from tableToCSV keeps Bangla readable when it opens.
-  const downloadTemplate = () => {
-    const blob = new Blob([tableToCSV(startColumns(config.kind), [])], { type: 'text/csv;charset=utf-8' })
+  // CSV for Excel with example rows; the BOM from tableToCSV keeps Bangla readable when it opens.
+  const downloadTemplate = (which) => {
+    const tpl = TEMPLATES[which]
+    const blob = new Blob([tableToCSV(tpl.columns, tpl.rows)], { type: 'text/csv;charset=utf-8' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = `${id}-template.csv`
+    a.download = tpl.file
     a.click()
     URL.revokeObjectURL(a.href)
   }
@@ -425,23 +501,9 @@ export default function ResultEditor({ config }) {
         <section className="card a-empty re-start">
           <span className="re-empty-icon" aria-hidden><Icon name="upload" /></span>
           <h3>No result yet</h3>
-          <p className="muted">Upload the result as a CSV file from Excel. Three steps:</p>
-          <ol className="re-steps">
-            <li>
-              <b>Download the template</b>
-              <span>It has the columns the website needs: {startColumns(config.kind).join(', ')}.</span>
-            </li>
-            <li>
-              <b>Fill in one row per student</b>
-              <span>{statusExamples(config.kind)}. Bangla text is fine, and you can add more columns.</span>
-            </li>
-            <li>
-              <b>Save as “CSV UTF-8 (Comma delimited)” and import it</b>
-              <span>In Excel: File → Save As → choose that type. Then press Import CSV below.</span>
-            </li>
-          </ol>
+          <p className="muted">Upload the result as a CSV file saved from Excel.</p>
+          <FormatGuide kind={config.kind} onDownload={downloadTemplate} />
           <div className="a-row">
-            <button className="secondary" onClick={downloadTemplate}><Icon name="download" /> Download template</button>
             <button onClick={() => fileRef.current?.click()}><Icon name="upload" /> Import CSV</button>
           </div>
           <button className="link-btn re-start-empty" onClick={() => update({ title: en(config.title), subtitle: '', columns: startColumns(config.kind), rows: [] })}>
@@ -484,10 +546,13 @@ export default function ResultEditor({ config }) {
               </div>
               <div className="re-tool-btns">
                 <button onClick={() => setEditing('new')}><Icon name="plus" /> Add student</button>
+                <button className="secondary" onClick={() => setModal('format')} title="What the file should look like"><Icon name="info" /> File format</button>
                 <button className="secondary" onClick={() => fileRef.current?.click()}><Icon name="upload" /> Import</button>
                 <button className="secondary" onClick={exportCSV} disabled={!rows.length}><Icon name="download" /> Export</button>
               </div>
             </div>
+
+            {rows.length > 0 && <FormatCheck check={format} kind={config.kind} />}
 
             {(classes.length > 1 || statusCol) && (
               <div className="re-filters">
@@ -579,7 +644,8 @@ export default function ResultEditor({ config }) {
           <span><b>Unpublished changes</b> · {rows.length} students · saved in this browser only</span>
           <div className="a-row">
             <button className="secondary" onClick={() => setModal('discard')}>Discard</button>
-            <button onClick={() => setModal({ publish: true, early })} disabled={!rows.length || editing !== null}><Icon name="upload" /> Publish to site</button>
+            <button onClick={() => setModal({ publish: true, early })} disabled={!rows.length || editing !== null || format.blocking}
+              title={format.blocking ? 'Fix the file format problems first' : undefined}><Icon name="upload" /> Publish to site</button>
           </div>
         </div>
       )}
@@ -599,6 +665,17 @@ export default function ResultEditor({ config }) {
             <p className="alert warn"><Icon name="warning" /> Students can only see it from <b>{fmtTime(publishAt)}</b> (countdown until then). The file itself is public on GitHub as soon as it is published.</p>
           )}
         </Confirm>
+      )}
+      {modal === 'format' && (
+        <div className="a-modal-bg" role="dialog" aria-modal="true" aria-labelledby="ff-title" onMouseDown={(e) => e.target === e.currentTarget && setModal(null)}>
+          <div className="a-modal card ff-modal">
+            <header className="sf-head">
+              <h3 id="ff-title">File format: {config.kind === 'admission' ? 'admission result' : 'exam result'}</h3>
+              <button type="button" className="sf-x" aria-label="Close" onClick={() => setModal(null)}><Icon name="close" /></button>
+            </header>
+            <div className="ff-modal-body"><FormatGuide kind={config.kind} onDownload={downloadTemplate} /></div>
+          </div>
+        </div>
       )}
       {modal === 'unpublish' && (
         <Confirm title="Remove result from the website?" confirmLabel="Remove" danger busy={busy} confirmWord="DELETE" onConfirm={unpublish} onCancel={() => setModal(null)}>
