@@ -42,16 +42,20 @@
       "id": "exam",
       "kind": "exam",
       "year": "2026",
-      "type": "final",
       "classes": [
         "6",
         "7",
         "8",
         "9"
       ],
-      "publishAt": "2026-12-24T11:00:00+06:00",
-      "examTitle": "বার্ষিক পরীক্ষা-২০২৬",
-      "show": true
+      "publishAt": "2026-12-24T12:00:00+06:00",
+      "show": true,
+      "type": "final",
+      "name": {
+        "en": "Final",
+        "bn": "বার্ষিক"
+      },
+      "examTitle": "বার্ষিক পরীক্ষা-২০২৬"
     }
   ]
 }
