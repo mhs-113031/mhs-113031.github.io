@@ -38,7 +38,8 @@
         "6"
       ],
       "publishAt": "2026-12-24T12:00:00+06:00",
-      "show": true
+      "show": true,
+      "dir": "admission/2027"
     },
     {
       "id": "exam",
@@ -57,7 +58,8 @@
         "en": "Final",
         "bn": "বার্ষিক"
       },
-      "examTitle": "বার্ষিক পরীক্ষা-২০২৬"
+      "examTitle": "বার্ষিক পরীক্ষা-২০২৬",
+      "dir": "exam/2026/final"
     }
   ]
 }
