@@ -8,6 +8,7 @@ import { useNow } from './useNow.js'
 import { useT, formatPhone } from './i18n.js'
 import { SCHOOL } from './config.js'
 import ResultSheet from './ResultSheet.jsx'
+import ResultCard from './ResultCard.jsx'
 import { turnOffPreview } from './preview.js'
 import Icon from './Icon.jsx'
 
@@ -50,75 +51,6 @@ function Pending({ config, now, checking }) {
   )
 }
 
-const VERDICT = {
-  ok: { icon: 'trophy', heading: 'congrats' },
-  wait: { icon: 'waiting', heading: 'waiting' },
-  bad: { icon: 'info', heading: 'result' },
-  neutral: { icon: 'file', heading: 'result' },
-}
-
-// Results with many columns (per-subject marks): the first SUMMARY_COLS go in the summary,
-// the rest in a compact "subject-wise marks" table.
-const SUMMARY_COLS = 10
-
-function ResultCard({ row, columns, allColumns = columns, cols, onShare, shared, onClose }) {
-  const { t, num } = useT()
-  const status = cols.status ? row[cols.status] : ''
-  const kind = statusKind(status)
-  const v = VERDICT[kind]
-  const merit = cols.merit && row[cols.merit]
-  const rest = columns.filter((c) => c !== cols.name && c !== cols.status)
-  // Split by position in the original file, so hidden empty columns don't shift the boundary.
-  const wide = allColumns.length > SUMMARY_COLS + 2
-  const summary = wide ? rest.filter((c) => allColumns.indexOf(c) < SUMMARY_COLS) : rest
-  const marks = wide ? rest.filter((c) => allColumns.indexOf(c) >= SUMMARY_COLS) : []
-  return (
-    <article className={`verdict ${kind}`} aria-live="polite">
-      <div className="verdict-head">
-        <span className="verdict-icon"><Icon name={v.icon} /></span>
-        <div>
-          <p className="verdict-title">{t(v.heading)}</p>
-          {status && <p className="verdict-status">{kind === 'wait' && merit ? t('waitingPos', { n: num(merit) }) : status}</p>}
-        </div>
-        {onClose && (
-          <button type="button" className="rm-close no-print" aria-label={t('close')} onClick={onClose}>×</button>
-        )}
-      </div>
-      <div className="verdict-body">
-        {cols.name && <p className="verdict-name">{row[cols.name]}</p>}
-        {wide && <h4 className="verdict-sub">{t('summary')}</h4>}
-        <dl>
-          {summary.map((c) => (
-            <div key={c}>
-              <dt>{c}</dt>
-              <dd>{row[c] || '—'}</dd>
-            </div>
-          ))}
-        </dl>
-        {marks.length > 0 && (
-          <>
-            <h4 className="verdict-sub">{t('subjectMarks')}</h4>
-            <table className="marks">
-              <tbody>
-                {marks.map((c) => (
-                  <tr key={c} className={/total|result|gpa|grade/i.test(c) ? 'strong' : ''}>
-                    <th scope="row">{c}</th>
-                    <td>{row[c] ? (/result|grade/i.test(c) ? <Badge value={row[c]} /> : row[c]) : '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </>
-        )}
-        <div className="verdict-actions no-print">
-          <button className="secondary" onClick={() => window.print()}><Icon name="print" /> {t('print')}</button>
-          {onShare && <button className="secondary" onClick={onShare}>{shared ? <><Icon name="check" /> {t('copied')}</> : <><Icon name="link" /> {t('share')}</>}</button>}
-        </div>
-      </div>
-    </article>
-  )
-}
-
 // Columns for the class list of a marks-sheet result (exam), in this order, when present.
 const SHEET_LIST = ['Merit Position', 'Roll', 'Student Name', 'Group', 'Total Marks', 'Percentage (%)', 'Result']
 const numOr = (v) => { const n = parseFloat(String(v ?? '').replace(/[^\d.]/g, '')); return Number.isFinite(n) ? n : Infinity }
@@ -140,7 +72,7 @@ function ClassPicker({ classes, cls, onPick, label, format, counts }) {
 }
 
 export default function ResultPage({ config, roll, onRoll }) {
-  const { t, num, pick, locale } = useT()
+  const { t, num, pick, locale, lang } = useT()
   const title = pick(config.title)
   const state = useResults(config.id, config.publishAt)
   const { status, data, reload } = state
@@ -217,7 +149,7 @@ export default function ResultPage({ config, roll, onRoll }) {
   const listColumns = useMemo(() => {
     // Admission: the list shows who is where (roll, name, merit, status); marks stay on each card.
     if (config.kind === 'admission') {
-      const picked = [cols.key, cols.name, cols.merit, cols.status].filter((c) => c && columns.includes(c))
+      const picked = [cols.merit, cols.key, cols.name, cols.status].filter((c) => c && columns.includes(c))
       if (picked.length >= 2) return [...new Set(picked)]
     }
     if (sheetMode) {
@@ -337,6 +269,8 @@ export default function ResultPage({ config, roll, onRoll }) {
   )
 
   // Details page: one student's result card.
+  // A plain-text file title is English; in Bangla use the result's own Bangla title.
+  const slipTitle = data.title && typeof data.title === 'object' ? pick(data.title) : (lang === 'bn' ? title : data.title || title)
   if (matches && matches.length > 0) {
     return (
       <>
@@ -350,7 +284,8 @@ export default function ResultPage({ config, roll, onRoll }) {
         </div>
         {matches.map((row, i) => (sheetMode
           ? <ResultSheet key={i} row={row} config={config} />
-          : <ResultCard key={i} row={row} columns={columns} allColumns={allColumns} cols={cols} onShare={share} shared={shared} />))}
+          : <ResultCard key={i} row={row} columns={columns} cols={cols} classCol={hasClasses ? classCol : ''}
+            outOf={rows.length} title={slipTitle} subtitle={hasClasses ? '' : pick(data.subtitle)} updated={data.updated} />))}
       </>
     )
   }
