@@ -2,12 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Icon from '../Icon.jsx'
 import Confirm from './Confirm.jsx'
 import RowMenu from './RowMenu.jsx'
-import { GITHUB } from '../config.js'
-import { deleteResult, actionsUrl } from './github.js'
+import { deleteResult, actionsUrl, listResultFiles, classFiles, resultPath } from './github.js'
 import { useCatalog, prettyTime } from './catalogApi.js'
-import { api } from './peopleApi.js'
 import {
-  CLASS_OPTIONS, DEFAULT_EXAM_TYPES, buildResult, examName, makeId, sortEntries, typeSlug,
+  CLASS_OPTIONS, DEFAULT_EXAM_TYPES, buildResult, examName, makeDir, makeId, sortEntries, typeSlug,
 } from '../results.js'
 import './resultsManager.css'
 
@@ -22,7 +20,7 @@ const thisYear = () => Number(new Date().toLocaleString('en-CA', { timeZone: DHA
 
 /* ---------------- Add / edit one result ---------------- */
 
-export function EntryForm({ entry, catalog, onSave, onCancel, busy }) {
+export function EntryForm({ entry, catalog, files, onSave, onCancel, busy }) {
   const isNew = !entry
   const types = catalog.examTypes
   // Name suggestions: the known exam types (English and Bangla).
@@ -64,7 +62,11 @@ export function EntryForm({ entry, catalog, onSave, onCancel, busy }) {
     e.preventDefault()
     if (!/^\d{4}$/.test(String(v.year)) || v.year < 2000 || v.year > 2100) return setError('Enter the year as 4 digits, e.g. 2027.')
     if (v.kind === 'exam' && !v.name?.en?.trim()) return setError('Type the exam name, e.g. Half Yearly.')
+    if (!v.classes.length) return setError('Tick at least one class.')
+    // The folder of the class files is fixed when the result is created (older results keep their single file).
+    const dir = entry ? entry.dir : makeDir(typed, catalog.results.map((r) => r.dir).filter(Boolean))
     const out = { id, kind: v.kind, year: String(v.year), classes: [...v.classes].sort((a, b) => a - b), publishAt: v.publishAt || null, show: v.show !== false }
+    if (dir) out.dir = dir
     if (v.kind === 'exam') {
       out.type = typed.type
       out.name = { en: v.name.en.trim(), bn: v.name.bn.trim() || v.name.en.trim() }
@@ -73,6 +75,9 @@ export function EntryForm({ entry, catalog, onSave, onCancel, busy }) {
     if (entry?.title) out.title = entry.title
     onSave(out)
   }
+  // Classes being unticked that already have a published file (the file stays public until removed).
+  const uploaded = entry?.dir ? classFiles(files, entry.dir) : {}
+  const dropped = Object.keys(uploaded).filter((c) => !v.classes.includes(c))
   const toggleClass = (c) => set('classes', v.classes.includes(c) ? v.classes.filter((x) => x !== c) : [...v.classes, c])
 
   return (
@@ -131,6 +136,11 @@ export function EntryForm({ entry, catalog, onSave, onCancel, busy }) {
             </div>
           </div>
 
+          {dropped.length > 0 && (
+            <p className="alert warn">Class {dropped.join(', ')} already has a published result. Unticking hides it on the website,
+              but the file stays public on GitHub: open the result and use “Remove from site” for that class first.</p>
+          )}
+
           <div className="ef-field">
             <span className="ef-label">When can students see it?</span>
             <label className="st-opt">
@@ -181,7 +191,7 @@ export function EntryForm({ entry, catalog, onSave, onCancel, busy }) {
 
 export default function ResultsManager({ onChange }) {
   const cat = useCatalog(onChange)
-  const [files, setFiles] = useState(null) // { id: sha } of uploaded result files
+  const [files, setFiles] = useState(null) // { 'public/results/…json': sha } of uploaded result files
   const [form, setForm] = useState(null) // 'new' | entry
   const [del, setDel] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -189,9 +199,7 @@ export default function ResultsManager({ onChange }) {
   const [now] = useState(() => Date.now())
 
   const loadFiles = useCallback(() => {
-    api(`/contents/public/results?ref=${GITHUB.branch}&t=${Date.now()}`)
-      .then((list) => setFiles(Object.fromEntries(list.filter((f) => f.name.endsWith('.json')).map((f) => [f.name.slice(0, -5), f.sha]))))
-      .catch(() => setFiles({}))
+    listResultFiles().then(setFiles).catch(() => setFiles({}))
   }, [])
   useEffect(() => { loadFiles() }, [loadFiles])
 
@@ -227,15 +235,16 @@ export default function ResultsManager({ onChange }) {
   }, form === 'new' ? 'Created. Open it to import the students, then publish.' : 'Saved. The website updates in about a minute.')
 
   const removeEntry = (r) => run(async () => {
-    if (files?.[r.id]) await deleteResult(r.id, files[r.id], `Admin: delete ${r.id} result file`)
+    for (const f of Object.values(classFiles(files, r.dir))) await deleteResult(f.path, f.sha, `Admin: delete ${r.id} result file`)
+    if (files?.[resultPath(r.id)]) await deleteResult(r.id, files[resultPath(r.id)], `Admin: delete ${r.id} result file`)
     await cat.save({ ...cat.data, results: cat.data.results.filter((x) => x.id !== r.id) }, `Admin: remove result ${r.label.en}`)
-    try { localStorage.removeItem(`mhs-draft-${r.id}`) } catch { /* ignore */ }
+    try { for (const k of [r.id, ...(r.classes || []).map((c) => `${r.id}/${c}`)]) localStorage.removeItem(`mhs-draft-${k}`) } catch { /* ignore */ }
     setDel(null); loadFiles()
   }, 'Deleted. The website updates in about a minute.')
 
 
   const status = (r) => {
-    const up = files ? !!files[r.id] : null
+    const up = files ? !!files[resultPath(r.id)] || Object.keys(classFiles(files, r.dir)).length > 0 : null
     const before = r.publishAt && new Date(r.publishAt).getTime() > now
     return { up, before, live: up && !before }
   }
@@ -307,7 +316,7 @@ export default function ResultsManager({ onChange }) {
       )}
 
       {form && (
-        <EntryForm entry={form === 'new' ? null : form} catalog={cat.data} busy={busy}
+        <EntryForm entry={form === 'new' ? null : form} catalog={cat.data} files={files} busy={busy}
           onSave={saveEntry} onCancel={() => setForm(null)} />
       )}
       {del && (

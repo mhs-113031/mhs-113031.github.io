@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { previewOn } from './preview.js'
 
-// Loads public/results/<name>.json at runtime.
+// Result files, read at runtime:
+//   - per class (catalog entry has `dir`): public/results/<dir>/<class>.json, e.g. exam/2026/final/6.json
+//   - older single file (no `dir`):          public/results/<id>.json
 // A missing file means "not published yet".
-async function load(name) {
+async function loadFile(path) {
   try {
-    const res = await fetch(`./results/${name}.json?t=${Date.now()}`, { cache: 'no-store' })
+    const res = await fetch(`./results/${path}?t=${Date.now()}`, { cache: 'no-store' })
     if (res.status === 404) return { status: 'unpublished' }
     if (!res.ok) return { status: 'error', error: `HTTP ${res.status}` }
     const data = await res.json()
@@ -19,23 +21,74 @@ async function load(name) {
   }
 }
 
+export const classFile = (dir, cls) => `${dir}/${encodeURIComponent(cls)}.json`
+
+// One class file, each row tagged with its class (the file name is the class).
+async function loadClass(dir, cls) {
+  const s = await loadFile(classFile(dir, cls))
+  if (s.status !== 'ready') return s
+  const { data } = s
+  const columns = data.columns.some((c) => /^class$/i.test(c.trim())) ? data.columns : ['Class', ...data.columns]
+  const col = columns.find((c) => /^class$/i.test(c.trim()))
+  return { status: 'ready', data: { ...data, columns, rows: data.rows.map((r) => (r[col] ? r : { ...r, [col]: cls })) } }
+}
+
+// Several class files -> one result in the same shape as a single file (rows of every class, with a Class column).
+function merge(parts) {
+  const ready = parts.filter((p) => p.status === 'ready')
+  if (!ready.length) {
+    const err = parts.find((p) => p.status === 'error')
+    return err || { status: 'unpublished' }
+  }
+  const columns = []
+  for (const p of ready) for (const c of p.data.columns) if (!columns.includes(c)) columns.push(c)
+  const first = ready[0].data
+  const updated = ready.map((p) => p.data.updated).filter(Boolean)
+  return {
+    status: 'ready',
+    loaded: ready.map((p) => p.cls),
+    data: { ...first, updated: updated[0] || first.updated, columns, rows: ready.flatMap((p) => p.data.rows) },
+  }
+}
+
+// Load a result: with a chosen class only that class's file (the rest load when needed),
+// otherwise every class of the result. A missing chosen class falls back to all classes,
+// so the page can say "no result for this class" instead of a countdown.
+async function load(config, cls) {
+  if (!config.dir) return loadFile(`${config.id}.json`)
+  const classes = config.classes || []
+  if (cls && classes.includes(cls)) {
+    const one = await loadClass(config.dir, cls)
+    if (one.status !== 'unpublished') return one.status === 'ready' ? merge([{ ...one, cls }]) : one
+  }
+  const parts = await Promise.all(classes.map(async (c) => ({ ...(await loadClass(config.dir, c)), cls: c })))
+  return merge(parts)
+}
+
 // Before `publishAt` a result counts as unpublished (countdown shows), even if the
 // file is already uploaded, unless preview mode is on in this browser.
-export function useResults(name, publishAt) {
+// `cls`: the class the visitor picked (per-class results load only that file).
+export function useResults(config, cls = '') {
   const [state, setState] = useState({ status: 'loading' })
   const [tick, setTick] = useState(0)
+  const { id, dir, publishAt } = config
+  const classes = (config.classes || []).join(',')
+  // Once every class is loaded, picking a class needs no new download.
+  const key = dir ? (cls && !(state.loaded || []).includes('*') ? cls : '*') : ''
 
   useEffect(() => {
     let cancelled = false
-    load(name).then((s) => {
+    const want = key === '*' ? '' : key
+    load({ id, dir, classes: classes ? classes.split(',') : [] }, want).then((s) => {
       if (cancelled) return
+      if (s.status === 'ready' && !want) s = { ...s, loaded: ['*'] }
       const early = s.status === 'ready' && publishAt && Date.now() < new Date(publishAt).getTime()
       if (early) s = previewOn ? { ...s, preview: true } : { status: 'unpublished' }
       // Keep showing the old state while re-checking, unless it changed.
       setState((prev) => (prev.status === s.status && s.status !== 'ready' ? prev : s))
     })
     return () => { cancelled = true }
-  }, [name, publishAt, tick])
+  }, [id, dir, classes, key, publishAt, tick])
 
   const reload = useCallback(() => setTick((t) => t + 1), [])
   return { ...state, reload }

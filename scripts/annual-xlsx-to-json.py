@@ -2,7 +2,7 @@
 """Convert the annual exam result sheets (one Excel file per class) into the file the website reads.
 
 Usage:
-  python3 scripts/annual-xlsx-to-json.py <folder> [--year 2026] [--out public/results/exam.json]
+  python3 scripts/annual-xlsx-to-json.py <folder> [--year 2026] [--out-dir public/results/exam/2026/final]
 
 Example:
   python3 scripts/annual-xlsx-to-json.py private/results/annual/2026 --year 2026
@@ -185,8 +185,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('folder', type=pathlib.Path, help='folder with "Class 6.xlsx", "Class 7.xlsx", ...')
     ap.add_argument('--year', default=str(datetime.date.today().year), help='exam year for the title')
-    ap.add_argument('--out', type=pathlib.Path, default=ROOT / 'public/results/exam.json')
+    ap.add_argument('--out-dir', type=pathlib.Path, help='folder for the class files (default public/results/exam/<year>/final): '
+                    'one <class>.json per class, the folder of the exam\'s "dir" in catalog.json')
+    ap.add_argument('--out', type=pathlib.Path, help='write one file with every class instead (older results without "dir")')
     args = ap.parse_args()
+    out_dir = args.out_dir or ROOT / 'public/results/exam' / args.year / 'final'
 
     columns, rows, problems = convert(args.folder)
     classes = sorted({r['Class'] for r in rows}, key=int)
@@ -200,10 +203,16 @@ def main():
         'columns': columns,
         'rows': rows,
     }
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(out, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-
-    print(f'Wrote {len(rows)} students to {args.out}')
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(out, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        print(f'Wrote {len(rows)} students to {args.out}')
+    else:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for c in classes:
+            part = {**out, 'class': c, 'rows': [r for r in rows if r['Class'] == c]}
+            (out_dir / f'{c}.json').write_text(json.dumps(part, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        print(f'Wrote {len(rows)} students to {out_dir}/: ' + ', '.join(f'{c}.json' for c in classes))
     print('Per class: ' + ', '.join(f'Class {k}: {n}' for k, n in collections.Counter(r['Class'] for r in rows).items()))
     if problems:
         print(f'\n{len(problems)} problem(s) in the sheets - fix them in Excel and run again:')

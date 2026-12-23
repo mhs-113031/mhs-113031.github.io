@@ -13,7 +13,7 @@ const FbIcon = () => (
 
 function ResultTile({ r, now }) {
   const { t, pick, lang } = useT()
-  const { status } = useResults(r.id, r.publishAt)
+  const { status } = useResults(r)
   const live = status === 'ready'
   const waiting = !live && status !== 'loading' && r.publishAt && new Date(r.publishAt).getTime() > now
   return (

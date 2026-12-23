@@ -44,7 +44,24 @@ export function decodeBase64(b64) {
 }
 
 const repoPath = `/repos/${GITHUB.owner}/${GITHUB.repo}`
-export const resultPath = (id) => `public/results/${id}.json`
+// A result file: a full repo path (public/results/exam/2026/final/6.json) or an older result id ("exam").
+export const resultPath = (idOrPath) => (idOrPath.startsWith('public/') ? idOrPath : `public/results/${idOrPath}.json`)
+// The file of one class of a result (per-class results), or the result's single older file.
+export const resultFile = (config, cls) => (config.dir && cls
+  ? `public/results/${config.dir}/${encodeURIComponent(cls)}.json`
+  : resultPath(config.id))
+
+// Every file under public/results, in one request: { 'public/results/exam/2026/final/6.json': sha, … }
+export async function listResultFiles() {
+  const t = await gh(`${repoPath}/git/trees/${GITHUB.branch}?recursive=1&t=${Date.now()}`)
+  return Object.fromEntries((t.tree || [])
+    .filter((f) => f.type === 'blob' && f.path.startsWith('public/results/') && f.path.endsWith('.json'))
+    .map((f) => [f.path, f.sha]))
+}
+// The class files of a per-class result (from listResultFiles): { '6': { path, sha }, … }
+export const classFiles = (files, dir) => Object.fromEntries(Object.entries(files || {})
+  .filter(([p]) => dir && p.startsWith(`public/results/${dir}/`) && !p.slice(`public/results/${dir}/`.length).includes('/'))
+  .map(([p, sha]) => [decodeURIComponent(p.slice(`public/results/${dir}/`.length, -5)), { path: p, sha }]))
 
 // Check the token can write to the repo. Returns the GitHub login.
 export async function verifyAccess() {

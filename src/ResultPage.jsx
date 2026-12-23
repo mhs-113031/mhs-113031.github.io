@@ -64,7 +64,7 @@ function ClassPicker({ classes, cls, onPick, label, format, counts }) {
         <button key={c} type="button" role="radio" aria-checked={norm(cls) === norm(c)}
           className={norm(cls) === norm(c) ? 'on' : ''} onClick={() => onPick(c)}>
           <span>{format(c)}</span>
-          {counts && <small>{num(counts.get(c)?.n || 0)}</small>}
+          {counts?.has(c) && <small>{num(counts.get(c)?.n || 0)}</small>}
         </button>
       ))}
     </div>
@@ -74,8 +74,6 @@ function ClassPicker({ classes, cls, onPick, label, format, counts }) {
 export default function ResultPage({ config, roll, onRoll }) {
   const { t, num, pick, locale, lang } = useT()
   const title = pick(config.title)
-  const state = useResults(config.id, config.publishAt)
-  const { status, data, reload } = state
   const now = useNow(1000)
   // With a "Class" column the route is "class/roll" (e.g. "6/12").
   const split = (r) => {
@@ -85,6 +83,9 @@ export default function ResultPage({ config, roll, onRoll }) {
   const [routeCls, routeRoll] = split(roll)
   const [query, setQuery] = useState(routeRoll)
   const [cls, setCls] = useState(routeCls)
+  // Per-class results download only the chosen class's file (all classes before one is chosen).
+  const state = useResults(config, cls)
+  const { status, data, reload } = state
   const [needCls, setNeedCls] = useState(false)
   const [filter, setFilter] = useState('')
   const [chip, setChip] = useState('')
@@ -125,9 +126,11 @@ export default function ResultPage({ config, roll, onRoll }) {
 
   const allColumns = useMemo(() => data?.columns || [], [data])
   const classCol = useMemo(() => findClassColumn(allColumns), [allColumns])
+  // Per-class results: the classes come from the result list (only the chosen class may be loaded).
   const classes = useMemo(
-    () => (classCol && data ? [...new Set(data.rows.map((r) => r[classCol]).filter(Boolean))] : []),
-    [classCol, data])
+    () => (config.dir ? config.classes || []
+      : classCol && data ? [...new Set(data.rows.map((r) => r[classCol]).filter(Boolean))] : []),
+    [config.dir, config.classes, classCol, data])
   const hasClasses = classes.length > 0
   // Only one class in the file: nothing to choose.
   if (classes.length === 1 && !cls) setCls(classes[0])
@@ -163,7 +166,7 @@ export default function ResultPage({ config, roll, onRoll }) {
   // Per class: students and how many passed / were selected (for the class overview cards).
   const classStats = useMemo(() => {
     const m = new Map()
-    if (hasClasses) {
+    if (hasClasses && data) {
       for (const r of data.rows) {
         const e = m.get(r[classCol]) || { n: 0, ok: 0 }
         e.n++
