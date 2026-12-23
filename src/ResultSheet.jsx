@@ -82,10 +82,10 @@ export default function ResultSheet({ row, config }) {
             <table className="sheet-pass">
               <thead><tr><th>মোট</th><th>রচনা. পাস</th><th>নৈর্ব্য. পাস</th></tr></thead>
               <tbody>
-                {pass.map(([f, a, b]) => (
-                  <tr key={f}>
-                    <td>{bn(f)}</td>
-                    {b === undefined
+                {pass.map(([f, a, b, label], i) => (
+                  <tr key={i}>
+                    <td>{bn(f)}{label && <> ({label})</>}</td>
+                    {b == null
                       ? <td colSpan={2}>{bn(String(a).padStart(2, '0'))}</td>
                       : <><td>{bn(a)}</td><td>{bn(b)}</td></>}
                   </tr>
