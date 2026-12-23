@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SCHOOL, RESULTS, GITHUB } from '../config.js'
 import { formatPhone } from '../i18n.js'
 import PeopleView from './PeopleView.jsx'
+import NoticesEditor from './NoticesEditor.jsx'
 import { csvToTable, tableToCSV, nowDhaka } from '../csv.js'
 import { findKeyColumn, findStatusColumn, norm, statusKind } from '../useResults.js'
 import {
@@ -459,12 +460,15 @@ export default function Admin() {
                     <a key={r.id} href={`#${r.id}`} className={tab === r.id ? 'active' : ''}
                       onClick={(e) => { e.preventDefault(); setTab(r.id) }}>{en(r.label)}</a>
                   ))}
+                  <a href="#notices" className={tab === 'notices' ? 'active' : ''}
+                    onClick={(e) => { e.preventDefault(); setTab('notices') }}>Notices</a>
                   <a href="#people" className={tab === 'people' ? 'active' : ''}
                     onClick={(e) => { e.preventDefault(); setTab('people') }}>Teachers &amp; Staff</a>
                 </div>
               </nav>
               <main className="a-main">
-                {tab === 'people' ? <PeopleView />
+                {tab === 'notices' ? <NoticesEditor />
+                  : tab === 'people' ? <PeopleView />
                   : <ResultEditor key={tab} config={RESULTS.find((r) => r.id === tab)} />}
               </main>
             </>

@@ -105,3 +105,18 @@ tr.a-dupe td { background: #fff1d6; }
   .pe-list li { flex-wrap: wrap; }
   .pe-actions { width: 100%; justify-content: flex-start; }
 }
+
+/* Notices */
+.n-form { display: grid; gap: .75rem; }
+.n-form h3 { margin: 0; }
+.n-form label { display: grid; gap: .25rem; font-weight: 700; font-size: .9rem; }
+.n-date input { max-width: 220px; }
+.n-texts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: .75rem; }
+.n-texts textarea { font: inherit; font-weight: 400; padding: .6rem .75rem; border: 1.5px solid var(--line); border-radius: 10px; resize: vertical; }
+.n-texts textarea:focus { border-color: var(--green); outline: none; }
+.n-form p { margin: 0; }
+.n-actions { justify-content: flex-end; }
+.n-list li { grid-template-columns: 1fr auto; align-items: start; gap: .75rem; }
+.n-list p { margin: .15rem 0 0; }
+.n-list li.n-editing { background: #fffbe8; }
+.n-row-actions { display: flex; gap: .35rem; }

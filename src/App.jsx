@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { SCHOOL, NOTICES, RESULTS, PEOPLE } from './config.js'
+import { SCHOOL, RESULTS, PEOPLE } from './config.js'
 import ResultPage from './ResultPage.jsx'
 import People from './People.jsx'
 import { useResults } from './useResults.js'
+import { useNotices, formatNoticeDate } from './useNotices.js'
 import { LANGS, LangContext, initialLang, makeT, useT, formatPhone } from './i18n.js'
 
 const YEAR = new Date().getFullYear()
@@ -81,7 +82,8 @@ function Contact() {
 }
 
 function Home() {
-  const { t, pick } = useT()
+  const { t, pick, lang } = useT()
+  const notices = useNotices()
   return (
     <>
       <section className="hero">
@@ -94,12 +96,12 @@ function Home() {
       <div className="tiles">
         {RESULTS.map((r) => <ResultTile key={r.id} r={r} />)}
       </div>
-      {NOTICES.length > 0 && (
+      {notices?.length > 0 && (
         <section className="card">
           <h3>📢 {t('notices')}</h3>
           <ul className="notices">
-            {NOTICES.map((n, i) => (
-              <li key={i}><span className="date">{pick(n.date)}</span><span>{pick(n.text)}</span></li>
+            {notices.map((n, i) => (
+              <li key={i}><span className="date">{formatNoticeDate(n.date, lang)}</span><span>{pick(n.text)}</span></li>
             ))}
           </ul>
           {SCHOOL.facebook && (

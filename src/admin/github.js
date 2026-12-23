@@ -88,5 +88,32 @@ export async function deleteResult(id, sha, message) {
   })
 }
 
+// Any JSON file in the repo (e.g. public/notices.json). -> { sha, data } or null if missing.
+export async function readJson(path) {
+  try {
+    const f = await gh(`${repoPath}/contents/${path}?ref=${GITHUB.branch}&t=${Date.now()}`)
+    const text = f.content ? decodeBase64(f.content) : decodeBase64((await gh(`${repoPath}/git/blobs/${f.sha}`)).content)
+    return { sha: f.sha, data: JSON.parse(text) }
+  } catch (e) {
+    if (e.status === 404) return null
+    throw e
+  }
+}
+
+export async function writeJson(path, data, sha, message) {
+  const res = await gh(`${repoPath}/contents/${path}`, {
+    method: 'PUT',
+    body: {
+      message,
+      content: encodeBase64(JSON.stringify(data, null, 2) + '\n'),
+      branch: GITHUB.branch,
+      ...(sha ? { sha } : {}),
+    },
+  })
+  return { sha: res.content.sha, commitUrl: res.commit.html_url }
+}
+
+export const NOTICES_PATH = 'public/notices.json'
+
 export const actionsUrl = `https://github.com/${GITHUB.owner}/${GITHUB.repo}/actions`
 export const tokenUrl = 'https://github.com/settings/personal-access-tokens/new'
