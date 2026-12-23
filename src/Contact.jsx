@@ -50,7 +50,11 @@ export default function Contact() {
             <b className="c-big">{num(formatPhone(phone))}</b>
             <div className="c-btns">
               <a className="btn btn-green" href={`tel:${phone}`}><Icon name="phone" /> {t('callNow')}</a>
-              <button type="button" className="secondary" onClick={() => copy('phone', phone)}>{copied === 'phone' ? <><Icon name="check" /> {t('numberCopied')}</> : <><Icon name="copy" /> {t('copyNumber')}</>}</button>
+              <button type="button" className={`secondary c-copy ${copied === 'phone' ? 'done' : ''}`} onClick={() => copy('phone', phone)}
+                aria-label={t('copyNumber')} title={copied === 'phone' ? t('numberCopied') : t('copyNumber')}>
+                <Icon name={copied === 'phone' ? 'check' : 'copy'} />
+              </button>
+              <span className="sr-only" role="status">{copied === 'phone' ? t('numberCopied') : ''}</span>
             </div>
           </div>
         )}
@@ -61,7 +65,11 @@ export default function Contact() {
             <b className="c-big c-mail">{email.split('@')[0]}@<wbr />{email.split('@').slice(1).join('@')}</b>
             <div className="c-btns">
               <a className="btn btn-green" href={`mailto:${email}`}><Icon name="email" /> {t('sendEmail')}</a>
-              <button type="button" className="secondary" onClick={() => copy('email', email)}>{copied === 'email' ? <><Icon name="check" /> {t('emailCopied')}</> : <><Icon name="copy" /> {t('copyEmail')}</>}</button>
+              <button type="button" className={`secondary c-copy ${copied === 'email' ? 'done' : ''}`} onClick={() => copy('email', email)}
+                aria-label={t('copyEmail')} title={copied === 'email' ? t('emailCopied') : t('copyEmail')}>
+                <Icon name={copied === 'email' ? 'check' : 'copy'} />
+              </button>
+              <span className="sr-only" role="status">{copied === 'email' ? t('emailCopied') : ''}</span>
             </div>
           </div>
         )}

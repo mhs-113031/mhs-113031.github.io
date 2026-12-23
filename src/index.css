@@ -228,8 +228,12 @@ a.stat:hover { transform: translateY(-2px); }
 .c-big { font-size: 1.3rem; word-break: break-word; }
 .c-mail { font-size: 1.15rem; word-break: normal; overflow-wrap: anywhere; }
 .c-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; font-size: 1.4rem; background: var(--green-soft); margin-bottom: .3rem; }
-.c-btns { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .6rem; }
+.c-btns { display: flex; gap: .5rem; flex-wrap: nowrap; margin-top: .6rem; align-items: stretch; }
 .c-btns button { padding: .7rem 1.1rem; }
+/* Icon-only copy button beside Call / Send email, so the pair stays on one line */
+.c-btns button.c-copy { flex: none; width: auto; height: auto; aspect-ratio: 1; align-self: stretch; padding: 0; display: grid; place-items: center; }
+.c-btns button.c-copy .ic { width: 20px; height: 20px; }
+.c-btns button.c-copy.done { background: var(--green-soft); color: var(--green); border-color: var(--green); }
 .btn-green { background: var(--green); color: #fff; border: 1px solid var(--green); box-shadow: 0 4px 12px rgba(0,105,76,.25); }
 .btn-green:hover { background: var(--green-dark); }
 .c-fb { background: linear-gradient(140deg, #1877f2, #0b4fb3); color: #fff; border: 0; box-shadow: 0 12px 28px rgba(24,119,242,.25); transition: transform .15s; }
@@ -627,6 +631,17 @@ a.tel { color: inherit; margin-top: .3rem; }
 
 @media (max-width: 380px) {
   nav a, nav .nav-drop { padding: .75rem .4rem; font-size: .84rem; }
+  /* Small phones (320–380px): keep the school name clear of the language switch */
+  .header-inner { padding: .6rem; gap: .5rem; }
+  .brand { gap: .5rem; }
+  .logo { width: 36px; height: 36px; }
+  .brand h1 { font-size: .9rem; }
+  .lang-switch button { padding: .3rem .45rem; }
+}
+/* Comfortable tap targets on touch screens */
+@media (pointer: coarse) {
+  .lang-switch button { min-height: 34px; }
+  .footer-links a { padding: .55rem .25rem; }
 }
 
 /* Lucide icons (src/Icon.jsx) */
