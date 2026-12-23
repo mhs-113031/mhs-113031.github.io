@@ -8,8 +8,8 @@
         "en": ""
       },
       "role": {
-        "en": "Head Teacher",
-        "bn": "প্রধান শিক্ষক"
+        "bn": "প্রধান শিক্ষক",
+        "en": "Head Teacher"
       },
       "photo": ""
     },
@@ -20,8 +20,8 @@
         "en": ""
       },
       "role": {
-        "en": "Assistant Head Teacher",
-        "bn": "সহকারী প্রধান শিক্ষক"
+        "bn": "সহকারী প্রধান শিক্ষক",
+        "en": "Assistant Head Teacher"
       },
       "photo": ""
     },
@@ -32,8 +32,8 @@
         "en": ""
       },
       "role": {
-        "en": "Assistant Teacher",
-        "bn": "সহকারী শিক্ষক"
+        "bn": "সহকারী শিক্ষক",
+        "en": "Assistant Teacher"
       },
       "photo": ""
     },
@@ -44,8 +44,8 @@
         "en": ""
       },
       "role": {
-        "en": "Assistant Teacher",
-        "bn": "সহকারী শিক্ষক"
+        "bn": "সহকারী শিক্ষক",
+        "en": "Assistant Teacher"
       },
       "photo": ""
     },
@@ -56,8 +56,8 @@
         "en": ""
       },
       "role": {
-        "en": "Assistant Teacher",
-        "bn": "সহকারী শিক্ষক"
+        "bn": "সহকারী শিক্ষক",
+        "en": "Assistant Teacher"
       },
       "photo": ""
     },
@@ -68,8 +68,8 @@
         "en": ""
       },
       "role": {
-        "en": "Assistant Teacher",
-        "bn": "সহকারী শিক্ষক"
+        "bn": "সহকারী শিক্ষক",
+        "en": "Assistant Teacher"
       },
       "photo": ""
     },
@@ -80,8 +80,8 @@
         "en": ""
       },
       "role": {
-        "en": "Assistant Teacher",
-        "bn": "সহকারী শিক্ষক"
+        "bn": "সহকারী শিক্ষক",
+        "en": "Assistant Teacher"
       },
       "photo": ""
     },
@@ -92,8 +92,8 @@
         "en": ""
       },
       "role": {
-        "en": "Assistant Teacher",
-        "bn": "সহকারী শিক্ষক"
+        "bn": "সহকারী শিক্ষক",
+        "en": "Assistant Teacher"
       },
       "photo": ""
     },
@@ -104,8 +104,8 @@
         "en": ""
       },
       "role": {
-        "en": "Assistant Teacher",
-        "bn": "সহকারী শিক্ষক"
+        "bn": "সহকারী শিক্ষক",
+        "en": "Assistant Teacher"
       },
       "photo": ""
     },
@@ -116,8 +116,8 @@
         "en": ""
       },
       "role": {
-        "en": "Assistant Teacher",
-        "bn": "সহকারী শিক্ষক"
+        "bn": "সহকারী শিক্ষক",
+        "en": "Assistant Teacher"
       },
       "photo": ""
     },
@@ -128,8 +128,8 @@
         "en": ""
       },
       "role": {
-        "en": "Assistant Teacher",
-        "bn": "সহকারী শিক্ষক"
+        "bn": "সহকারী শিক্ষক",
+        "en": "Assistant Teacher"
       },
       "photo": ""
     },
@@ -140,8 +140,8 @@
         "en": ""
       },
       "role": {
-        "en": "Assistant Teacher",
-        "bn": "সহকারী শিক্ষক"
+        "bn": "সহকারী শিক্ষক",
+        "en": "Assistant Teacher"
       },
       "photo": ""
     },
@@ -149,17 +149,17 @@
       "id": "p13",
       "name": {
         "bn": "রওজাতুর রহমান অয়ন",
-        "en": ""
+        "en": "ROUZATUR RAHMAN OION"
       },
       "role": {
-        "en": "Assistant Teacher",
-        "bn": "সহকারী শিক্ষক"
+        "bn": "সহকারী শিক্ষক",
+        "en": "Assistant Teacher"
       },
       "subject": {
-        "en": "ICT",
-        "bn": "আইসিটি"
+        "bn": "আইসিটি",
+        "en": "ICT"
       },
-      "photo": ""
+      "photo": "people/photos/p13-my053xo2.jpg"
     }
   ],
   "staff": [
@@ -170,8 +170,8 @@
         "en": ""
       },
       "role": {
-        "en": "Office Assistant",
-        "bn": "অফিস সহকারী"
+        "bn": "অফিস সহকারী",
+        "en": "Office Assistant"
       },
       "photo": ""
     },
@@ -182,8 +182,8 @@
         "en": ""
       },
       "role": {
-        "en": "Security Guard",
-        "bn": "নিরাপত্তাকর্মী"
+        "bn": "নিরাপত্তাকর্মী",
+        "en": "Security Guard"
       },
       "photo": ""
     },
@@ -194,8 +194,8 @@
         "en": ""
       },
       "role": {
-        "en": "Office Helper",
-        "bn": "অফিস সহায়ক"
+        "bn": "অফিস সহায়ক",
+        "en": "Office Helper"
       },
       "photo": ""
     },
@@ -206,8 +206,8 @@
         "en": ""
       },
       "role": {
-        "en": "Attendant (Aya)",
-        "bn": "আয়া"
+        "bn": "আয়া",
+        "en": "Attendant (Aya)"
       },
       "photo": ""
     },
@@ -218,8 +218,8 @@
         "en": ""
       },
       "role": {
-        "en": "Cleaner",
-        "bn": "পরিচ্ছন্নতাকর্মী"
+        "bn": "পরিচ্ছন্নতাকর্মী",
+        "en": "Cleaner"
       },
       "photo": ""
     }
