@@ -4,8 +4,12 @@ import '../index.css'
 import './admin.css'
 import Admin from './Admin.jsx'
 import { loadSettings } from '../settings.js'
+import { fetchCatalog, applyCatalog } from '../results.js'
 
-loadSettings('../settings.json').then(() => {
+// The admin panel lists hidden results too.
+const catalog = fetchCatalog('../results/catalog.json')
+loadSettings('../settings.json').then(async () => {
+  applyCatalog(await catalog, { all: true })
   createRoot(document.getElementById('root')).render(
     <StrictMode>
       <Admin />

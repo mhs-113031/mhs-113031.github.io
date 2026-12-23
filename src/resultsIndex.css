@@ -1,0 +1,37 @@
+/* All results page (#results) and the home page's "All results" link */
+.ri { display: grid; gap: 1rem; }
+.ri-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.ri-head h2 { margin: 0; }
+.ri-head p { margin: .3rem 0 0; }
+.ri-years { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px; background: #eef2f0; border: 1px solid var(--line); border-radius: 12px; }
+.ri-years button { background: transparent; color: var(--ink); border: 0; border-radius: 9px; padding: .5rem 1rem; font-weight: 700; font-size: .95rem; }
+.ri-years button:hover { background: rgba(255,255,255,.7); }
+.ri-years button.on { background: #fff; color: var(--green); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.ri-group h3 { display: flex; align-items: center; gap: .45rem; margin: .25rem 0 .6rem; font-size: 1.1rem; }
+.ri-group h3 .ic { color: var(--green); }
+.ri-list { display: grid; gap: .6rem; }
+.ri-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .9rem; padding: .9rem 1.1rem;
+  background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--amber); border-radius: 14px; box-shadow: var(--shadow);
+  text-decoration: none; color: var(--ink); transition: transform .15s, box-shadow .15s; }
+.ri-row.is-live { border-left-color: var(--green); }
+.ri-row:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(16,40,30,.1); }
+.ri-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--amber-soft); color: #a15c00; font-size: 1.25rem; }
+.ri-row.is-live .ri-icon { background: var(--green-soft); color: var(--green); }
+.ri-main { display: grid; gap: .2rem; min-width: 0; }
+.ri-main b { font-size: 1.05rem; }
+.ri-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .88rem; }
+.ri-chip { font-weight: 700; font-size: .78rem; padding: .1rem .55rem; border-radius: 999px; background: #eef2f0; color: var(--ink); }
+.ri-status { display: grid; justify-items: end; gap: .35rem; }
+.ri-status .countdown { transform: scale(.8); transform-origin: right center; margin: -.3rem 0; }
+.ri-go { display: inline-flex; align-items: center; gap: .3rem; font-weight: 700; color: var(--green); white-space: nowrap; }
+.r-all { margin: .8rem 0 0; text-align: right; }
+.r-all a { display: inline-flex; align-items: center; gap: .3rem; font-weight: 700; color: var(--green); text-decoration: none; }
+.r-all a:hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  .ri-row { grid-template-columns: auto minmax(0, 1fr); padding: .85rem; gap: .5rem .8rem; }
+  .ri-status { grid-column: 1 / -1; justify-items: start; }
+  .ri-status .countdown { transform-origin: left center; }
+  .ri-go { grid-column: 1 / -1; }
+  .ri-years { width: 100%; }
+  .ri-years button { flex: 1; }
+}

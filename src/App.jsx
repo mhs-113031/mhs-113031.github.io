@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { SCHOOL, RESULTS, PEOPLE } from './config.js'
 import ResultPage from './ResultPage.jsx'
+import ResultsIndex from './ResultsIndex.jsx'
 import People from './People.jsx'
 import Home from './Home.jsx'
 import Contact from './Contact.jsx'
@@ -14,18 +15,18 @@ const FbIcon = () => (
   <svg className="fb-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.23 2.68.23v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>
 )
 
-// Routes: #home, #admission, #admission/1003, #admission/6/12 (class/roll)
+// Routes: #home, #results (all results, by year), #admission, #admission/1003, #admission/6/12 (class/roll)
 function parseHash() {
   const [tab = '', ...rest] = decodeURIComponent(window.location.hash.replace(/^#\/?/, '')).split('/')
   const valid = RESULTS.some((r) => r.id === tab)
-  if (tab === 'contact' || PEOPLE.some((p) => p.id === tab)) return { tab, roll: '' }
+  if (tab === 'contact' || tab === 'results' || PEOPLE.some((p) => p.id === tab)) return { tab, roll: '' }
   return { tab: valid ? tab : 'home', roll: valid ? rest.join('/') : '' }
 }
 
-// Results menu tree from each result's `menu` path: Results ▾ → Admission; Exam ▸ → 2026 ▸ → Final.
-// Pages that share leading labels end up in the same submenu.
-function resultTree(pick) {
-  const root = []
+// Results menu tree from each result's `menu` path (built in results.js from kind, year and exam):
+// Results ▾ → All results; Admission ▸ 2027; Exam ▸ 2026 ▸ Final. Shared labels share a submenu.
+function resultTree(pick, allLabel) {
+  const root = [{ id: 'results', href: '#results', label: allLabel, icon: 'folder' }]
   for (const r of RESULTS) {
     const path = r.menu?.length ? r.menu : [r.label]
     let list = root
@@ -237,7 +238,7 @@ export default function App() {
 
   const home = { href: '#home', id: 'home', label: t('home') }
   // Menu order (public site): Home · Results ▾ · People ▾ · Contact
-  const resultItems = resultTree(pick)
+  const resultItems = resultTree(pick, t('allResults'))
   const contact = { href: '#contact', id: 'contact', label: t('contact') }
   const people = PEOPLE.map((p) => ({ ...p, href: `#${p.id}`, label: t(p.id) }))
   const peoplePage = PEOPLE.some((p) => p.id === route.tab)
@@ -245,7 +246,8 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = lang
     const title = active ? `${pick(active.label)} — ${pick(SCHOOL.name)}`
-      : route.tab === 'contact' || peoplePage ? `${t(route.tab)} — ${pick(SCHOOL.name)}` : pick(SCHOOL.name)
+      : route.tab === 'results' ? `${t('allResults')} — ${pick(SCHOOL.name)}`
+        : route.tab === 'contact' || peoplePage ? `${t(route.tab)} — ${pick(SCHOOL.name)}` : pick(SCHOOL.name)
     // "Dev | …" on the dev server (npm run dev), so it isn't confused with the live site.
     document.title = import.meta.env.DEV ? `Dev | ${title}` : title
   }, [lang, active, pick, route.tab, t, peoplePage])
@@ -307,7 +309,8 @@ export default function App() {
         <main>
           {active
             ? <ResultPage key={active.id} config={active} roll={route.roll} onRoll={setRoll} />
-            : route.tab === 'contact' ? <Contact />
+            : route.tab === 'results' ? <ResultsIndex results={results} />
+              : route.tab === 'contact' ? <Contact />
               : peoplePage ? <People page={route.tab} />
                 : <Home results={results} notices={notices || []} formatDate={(d) => formatNoticeDate(d, lang)} />}
         </main>

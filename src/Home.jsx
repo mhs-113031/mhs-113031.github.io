@@ -55,8 +55,14 @@ export default function Home({ results, notices = [], formatDate }) {
   const { data: people } = usePeople()
   const fmt = formatDate || pick
   const list = results || RESULTS // labels and links only, until the publish times load
-  const primary = list.find((r) => r.id === 'exam') || list[0]
-  const secondary = list.find((r) => r !== primary)
+  // Hero buttons: the next result to open (else the newest exam), and the newest admission.
+  const upcoming = list.filter((r) => r.publishAt && new Date(r.publishAt).getTime() > now)
+    .sort((a, b) => new Date(a.publishAt) - new Date(b.publishAt))
+  const primary = upcoming.find((r) => r.kind === 'exam') || list.find((r) => r.kind === 'exam') || list[0]
+  const secondary = list.find((r) => r !== primary && r.kind !== primary?.kind) || list.find((r) => r !== primary)
+  // Tiles: the newest year's results plus anything still counting down; the rest are under All results.
+  const newest = list.reduce((y, r) => (Number(r.year) > y ? Number(r.year) : y), 0)
+  const tiles = list.filter((r) => Number(r.year) === newest || upcoming.includes(r))
 
   const stats = [
     SCHOOL.established && { icon: 'established', value: num(SCHOOL.established), label: t('statEst') },
@@ -88,7 +94,7 @@ export default function Home({ results, notices = [], formatDate }) {
           {SCHOOL.address && <p className="hero2-addr"><Icon name="location" /> {pick(SCHOOL.address)}</p>}
           <p className="hero2-intro">{t('heroIntro')}</p>
           <div className="hero2-cta">
-            <a className="btn btn-light" href={`#${primary.id}`}>{pick(primary.label)} <Icon name="next" /></a>
+            {primary && <a className="btn btn-light" href={`#${primary.id}`}>{pick(primary.label)} <Icon name="next" /></a>}
             {secondary && <a className="btn btn-ghost" href={`#${secondary.id}`}>{pick(secondary.label)}</a>}
           </div>
         </div>
@@ -113,8 +119,11 @@ export default function Home({ results, notices = [], formatDate }) {
           <p className="muted">{t('resultsIntro')}</p>
         </div>
         <div className="r-tiles">
-          {results ? results.map((r) => <ResultTile key={r.id} r={r} now={now} />) : <p className="muted">…</p>}
+          {results ? tiles.map((r) => <ResultTile key={r.id} r={r} now={now} />) : <p className="muted">…</p>}
         </div>
+        {results && results.length > tiles.length && (
+          <p className="r-all"><a href="#results">{t('allResultsN', { n: num(results.length) })} <Icon name="next" /></a></p>
+        )}
       </section>
 
       <div className="home-split">

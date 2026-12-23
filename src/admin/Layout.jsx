@@ -4,10 +4,10 @@ import { useAdminT } from './adminI18n.js'
 import Icon from '../Icon.jsx'
 
 // Admin shell: sidebar navigation, top bar (page title, language, account menu).
-function navGroups(t, pick) {
+function navGroups(t) {
   return [
     { label: t('overview'), items: [{ id: 'dashboard', icon: 'dashboard', label: t('dashboard') }] },
-    { label: t('results'), items: RESULTS.map((r) => ({ id: r.id, icon: r.icon, label: pick(r.label) })) },
+    { label: t('results'), items: [{ id: 'results', icon: 'folder', label: t('allResultsNav') }] },
     { label: t('content'), items: [
       { id: 'people', icon: 'people', label: t('people') },
       { id: 'notices', icon: 'notices', label: t('notices') },
@@ -64,8 +64,12 @@ export default function Layout({ tab, onTab, login, onSignOut, lang, setLang, ch
   const [collapsed, setCollapsed] = useState(() => {
     try { return localStorage.getItem('mhs-admin-sidebar') === 'small' } catch { return false }
   })
-  const groups = navGroups(t, pick)
-  const current = groups.flatMap((g) => g.items.map((i) => ({ ...i, group: g.label }))).find((i) => i.id === tab)
+  const groups = navGroups(t)
+  // One result's editor (#result/<id>) belongs to "All results" in the menu.
+  const editing = tab.startsWith('result/') && RESULTS.find((r) => `result/${r.id}` === tab)
+  const navTab = editing ? 'results' : tab
+  const current = editing ? { id: tab, group: t('results'), label: pick(editing.label) }
+    : groups.flatMap((g) => g.items.map((i) => ({ ...i, group: g.label }))).find((i) => i.id === tab)
 
   const toggleCollapse = () => setCollapsed((c) => {
     try { localStorage.setItem('mhs-admin-sidebar', c ? 'wide' : 'small') } catch { /* ignore */ }
@@ -93,7 +97,7 @@ export default function Layout({ tab, onTab, login, onSignOut, lang, setLang, ch
             <div key={g.label} className="ad-group">
               <p className="ad-group-label">{g.label}</p>
               {g.items.map((i) => (
-                <a key={i.id} href={`#${i.id}`} className={tab === i.id ? 'active' : ''} title={collapsed ? i.label : undefined}
+                <a key={i.id} href={`#${i.id}`} className={navTab === i.id ? 'active' : ''} title={collapsed ? i.label : undefined}
                   aria-current={tab === i.id ? 'page' : undefined}
                   onClick={(e) => { e.preventDefault(); onTab(i.id); setMobileOpen(false) }}>
                   <span className="ad-ico" aria-hidden><Icon name={i.icon} /></span>

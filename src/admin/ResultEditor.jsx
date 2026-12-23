@@ -12,9 +12,12 @@ import './resultEditor.css'
 // a form to add or edit one student, and publish/discard.
 
 const en = (v) => (v && typeof v === 'object' ? v.en : v)
-const DEFAULT_COLUMNS = ['Roll', 'Name', 'Class', 'Merit Position', 'Status']
+// Columns of a new list and of the CSV template, by kind of result
+const startColumns = (kind) => (kind === 'admission'
+  ? ['Roll', 'Name', 'Class', 'Merit Position', 'Status']
+  : ['Class', 'Roll', 'Name', 'Total Marks', 'Result', 'Merit Position'])
 // Example values for the template's Status column, by kind of result
-const statusExamples = (id) => (/admission/i.test(id) ? 'Selected, Waiting or Not selected' : 'Pass or Fail')
+const statusExamples = (kind) => (kind === 'admission' ? 'Status: Selected, Waiting or Not selected' : 'Result: Pass or Fail')
 const draftKey = (id) => `mhs-draft-${id}`
 const loadDraft = (id) => { try { return JSON.parse(localStorage.getItem(draftKey(id))) } catch { return null } }
 const saveDraft = (id, data, baseSha) => localStorage.setItem(draftKey(id), JSON.stringify({ data, baseSha, savedAt: Date.now() }))
@@ -230,7 +233,7 @@ export default function ResultEditor({ config }) {
     return { total: list.length, pass, fail, wait }
   }, [inClass, statusCol])
 
-  const admission = /admission/i.test(id) || (statusCol && rows.some((r) => /(select|admit|নির্বাচিত)/i.test(r[statusCol] || '')))
+  const admission = config.kind === 'admission' || (statusCol && rows.some((r) => /(select|admit|নির্বাচিত)/i.test(r[statusCol] || '')))
   const L = admission ? { ok: 'Selected', bad: 'Not selected' } : { ok: 'Passed', bad: 'Failed' }
 
   const visible = useMemo(() => {
@@ -277,7 +280,7 @@ export default function ResultEditor({ config }) {
 
   // Header-only CSV for Excel; the BOM from tableToCSV keeps Bangla readable when it opens.
   const downloadTemplate = () => {
-    const blob = new Blob([tableToCSV(DEFAULT_COLUMNS, [])], { type: 'text/csv;charset=utf-8' })
+    const blob = new Blob([tableToCSV(startColumns(config.kind), [])], { type: 'text/csv;charset=utf-8' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     a.download = `${id}-template.csv`
@@ -367,11 +370,14 @@ export default function ResultEditor({ config }) {
 
   return (
     <>
+      <a className="re-back" href="#results"><Icon name="back" /> All results</a>
       <section className="card re-head">
         <div className="re-head-top">
           <div className="re-head-main">
             <div className="re-title-row">
               <h2>{(title && title.en) || en(config.title)}</h2>
+              {config.classesLabel && <span className="ri-chip">{config.classesLabel.en}</span>}
+              {config.show === false && <span className="pill">Hidden from the website</span>}
               {file ? <span className="pill live">● Live on site</span> : <span className="pill soon">Not on site</span>}
               {dirty && <span className="pill draft">Unpublished changes</span>}
             </div>
@@ -392,7 +398,7 @@ export default function ResultEditor({ config }) {
               ? <>Visible to students from <b>{fmtTime(publishAt)}</b> <span className="muted">({untilText(publishAt, now)})</span></>
               : <>No countdown: visible as soon as it is published</>}
           </span>
-          <a href="#settings">Change time</a>
+          <a href={`#results/edit/${id}`}>Edit details</a>
         </div>
 
         {working && rows.length > 0 && (
@@ -430,11 +436,11 @@ export default function ResultEditor({ config }) {
           <ol className="re-steps">
             <li>
               <b>Download the template</b>
-              <span>It has the columns the website needs: {DEFAULT_COLUMNS.join(', ')}.</span>
+              <span>It has the columns the website needs: {startColumns(config.kind).join(', ')}.</span>
             </li>
             <li>
               <b>Fill in one row per student</b>
-              <span>Status: {statusExamples(id)}. Bangla text is fine, and you can add more columns.</span>
+              <span>{statusExamples(config.kind)}. Bangla text is fine, and you can add more columns.</span>
             </li>
             <li>
               <b>Save as “CSV UTF-8 (Comma delimited)” and import it</b>
@@ -445,7 +451,7 @@ export default function ResultEditor({ config }) {
             <button className="secondary" onClick={downloadTemplate}><Icon name="download" /> Download template</button>
             <button onClick={() => fileRef.current?.click()}><Icon name="upload" /> Import CSV</button>
           </div>
-          <button className="link-btn re-start-empty" onClick={() => update({ title: en(config.title), subtitle: '', columns: DEFAULT_COLUMNS, rows: [] })}>
+          <button className="link-btn re-start-empty" onClick={() => update({ title: en(config.title), subtitle: '', columns: startColumns(config.kind), rows: [] })}>
             Or start an empty list and add students one by one
           </button>
         </section>

@@ -127,6 +127,11 @@ const STRINGS = {
     adminContact: 'Admin contact',
     address: 'Address',
     followFb: 'Follow our Facebook page for the latest notices',
+    // All results page (#results)
+    allResults: 'All results', allResultsN: 'All results ({n})',
+    resultsIndexIntro: 'Admission and exam results by year. Pick a year, then open a result.',
+    year: 'Year', admissionKind: 'Admission', examsKind: 'Exams', noResultsYear: 'No results for this year yet.',
+    opens: 'Opens {date}', notUploadedYet: 'Not published yet',
   },
   bn: {
     home: 'হোম',
@@ -252,6 +257,10 @@ const STRINGS = {
     adminContact: 'অ্যাডমিন যোগাযোগ',
     address: 'ঠিকানা',
     followFb: 'সর্বশেষ নোটিশের জন্য আমাদের ফেসবুক পেজ ফলো করুন',
+    allResults: 'সব ফলাফল', allResultsN: 'সব ফলাফল ({n})',
+    resultsIndexIntro: 'বছর অনুযায়ী ভর্তি ও পরীক্ষার ফলাফল। একটি বছর বেছে নিয়ে ফলাফল খুলুন।',
+    year: 'বছর', admissionKind: 'ভর্তি', examsKind: 'পরীক্ষা', noResultsYear: 'এই বছরের কোনো ফলাফল এখনো নেই।',
+    opens: '{date} প্রকাশ', notUploadedYet: 'এখনো প্রকাশিত হয়নি',
   },
 }
 

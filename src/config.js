@@ -27,12 +27,9 @@ export const GITHUB = {
   branch: 'main',
 }
 
-// One entry per result page. `publishAt` drives the countdown (the admin panel's
-// Settings tab overrides it via public/settings.json, as it does the SCHOOL details) and the
-// automatic check at publish time. Use null if the time isn't fixed yet.
-// The page goes live when public/results/<id>.json exists.
-// `menu` builds the Results menu tree: Results ▾ → Admission; Exam → 2026 → Final.
-// Pages that share leading labels (e.g. a later 'Exam' → '2027' → 'Half-yearly') are grouped together.
+// The 2026 result pages, used only until the admin panel saves the result list
+// (public/results/catalog.json, see results.js), which then lists every result year by year.
+// Their publish times come from public/settings.json until then.
 export const RESULTS = [
   {
     id: 'admission',

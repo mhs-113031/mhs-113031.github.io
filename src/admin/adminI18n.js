@@ -15,6 +15,7 @@ const STRINGS = {
     deployOk: 'Up to date', deployRunning: 'Updating…', deployFailed: 'Last update failed', loading: 'Loading…', feedEnd: 'That is everything.',
     couldNotLoad: 'Could not load', by: 'by', ago: '{t} ago', justNow: 'just now', lang: 'Language',
     editorsEnglish: 'Editing screens are in English.',
+    allResultsNav: 'All results',
   },
   bn: {
     adminPanel: 'অ্যাডমিন প্যানেল', dashboard: 'ড্যাশবোর্ড', overview: 'সারসংক্ষেপ', results: 'ফলাফল', content: 'কনটেন্ট',
@@ -29,6 +30,7 @@ const STRINGS = {
     deployOk: 'হালনাগাদ', deployRunning: 'আপডেট হচ্ছে…', deployFailed: 'শেষ আপডেট ব্যর্থ', loading: 'লোড হচ্ছে…', feedEnd: 'আর কিছু নেই।',
     couldNotLoad: 'লোড করা যায়নি', by: '—', ago: '{t} আগে', justNow: 'এইমাত্র', lang: 'ভাষা',
     editorsEnglish: 'সম্পাদনার পাতাগুলো ইংরেজিতে।',
+    allResultsNav: 'সব ফলাফল',
   },
 }
 

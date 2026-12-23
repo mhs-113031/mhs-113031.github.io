@@ -1,18 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { RESULTS } from '../config.js'
 import { readJson, writeJson, actionsUrl } from './github.js'
 import { SETTINGS_PATH, defaultSettings, applySettings } from '../settings.js'
 import Icon from '../Icon.jsx'
 
-// One place for the site's settings: result publish times, school details and contacts.
+// The site's settings: school details and contacts (publish times are set per result in Results).
+// The file's old "results" publish times are kept as they are (see settings.js).
 // Saved to public/settings.json; the site reads it on every visit.
 
-const DHAKA = 'Asia/Dhaka'
-const en = (v) => (v && typeof v === 'object' ? v.en : v)
-// ISO -> "2026-12-24T12:00" in Bangladesh time, for <input type="datetime-local">
-const toInput = (iso) => (iso ? new Date(iso).toLocaleString('sv-SE', { timeZone: DHAKA }).replace(' ', 'T').slice(0, 16) : '')
-const fromInput = (v) => (v ? `${v}:00+06:00` : null)
-const pretty = (iso) => new Date(iso).toLocaleString('en-GB', { timeZone: DHAKA, dateStyle: 'full', timeStyle: 'short' })
 
 // Fill anything missing in a saved file from the defaults, so every field has a value.
 function complete(saved) {
@@ -36,10 +30,6 @@ function validate(s) {
   if (s.school.facebook && !/^https:\/\/(www\.|m\.)?facebook\.com\/.+/.test(s.school.facebook)) errs.push('Facebook: paste the full page link, e.g. https://www.facebook.com/yourpage/')
   for (const k of ['established', 'eiin', 'schoolCode', 'centreCode']) {
     if (s.school[k] && !/^\d+$/.test(s.school[k])) errs.push(`${LABELS[k]}: numbers only.`)
-  }
-  for (const r of RESULTS) {
-    const x = s.results[r.id]
-    if (x?.publishAt && Number.isNaN(new Date(x.publishAt).getTime())) errs.push(`${en(r.label)}: the publish time is not valid.`)
   }
   return errs
 }
@@ -71,51 +61,11 @@ function Plain({ label, value, onChange, placeholder, inputMode, hint }) {
   )
 }
 
-function PublishTime({ result, value, onChange, now }) {
-  const at = value.publishAt
-  const mode = at === null ? 'none' : 'time'
-  const name = `pt-${result.id}`
-  return (
-    <div className="st-publish">
-      <div className="st-publish-head">
-        <span className="st-pub-icon" aria-hidden><Icon name={result.icon} /></span>
-        <div>
-          <b>{en(result.label)}</b>
-          <p className="muted small">
-            {at ? <>{new Date(at).getTime() <= now ? 'Published at' : 'Countdown until'} <b>{pretty(at)}</b></>
-              : 'No countdown: shown as soon as the result is uploaded.'}
-          </p>
-        </div>
-      </div>
-      <label className="st-opt">
-        <input type="radio" name={name} checked={mode === 'time'}
-          onChange={() => onChange({ ...value, publishAt: fromInput(toInput(result.publishAt) || toInput(new Date().toISOString())) })} />
-        <span>Publish at</span>
-        <input type="datetime-local" value={toInput(at)} disabled={mode !== 'time'}
-          onChange={(e) => e.target.value && onChange({ ...value, publishAt: fromInput(e.target.value) })}
-          aria-label={`${en(result.label)}: publish date and time (Bangladesh time)`} />
-        <small className="muted">Bangladesh time</small>
-      </label>
-      <label className="st-opt">
-        <input type="radio" name={name} checked={mode === 'none'} onChange={() => onChange({ ...value, publishAt: null })} />
-        <span>No countdown</span>
-      </label>
-      {'examTitle' in value && (
-        <label className="st-field st-indent">
-          <span className="st-label">Exam name on the result card <small className="muted">e.g. বার্ষিক পরীক্ষা-২০২৬</small></span>
-          <input lang="bn" value={value.examTitle} onChange={(e) => onChange({ ...value, examTitle: e.target.value })} />
-        </label>
-      )}
-    </div>
-  )
-}
-
 export default function SettingsView() {
   const [remote, setRemote] = useState({ status: 'loading' })
   const [work, setWork] = useState(null)
   const [busy, setBusy] = useState(false)
   const [flash, setFlash] = useState(null)
-  const [now] = useState(() => Date.now())
 
   const load = async () => {
     setRemote({ status: 'loading' })
@@ -156,7 +106,6 @@ export default function SettingsView() {
 
   const school = work.school
   const setSchool = (k, v) => setWork((w) => ({ ...w, school: { ...w.school, [k]: v } }))
-  const setResult = (id, v) => setWork((w) => ({ ...w, results: { ...w.results, [id]: v } }))
   const errors = validate(work)
 
   const save = async () => {
@@ -169,16 +118,8 @@ export default function SettingsView() {
         clean.school[k] = typeof v === 'object' ? { en: v.en.trim(), bn: v.bn.trim() } : v.trim()
       }
       clean.school.contact = clean.school.contact.replace(/[\s-]/g, '')
-      const changes = []
-      for (const r of RESULTS) {
-        if (clean.results[r.id].publishAt !== remote.data.results[r.id]?.publishAt) {
-          const at = clean.results[r.id].publishAt
-          changes.push(`${r.id} ${at ? pretty(at) : 'no countdown'}`)
-        }
-      }
-      const msg = changes.length ? `Settings: publish time ${changes.join(', ')}` : 'Settings: update school details'
-      const res = await writeJson(SETTINGS_PATH, clean, remote.sha, msg)
-      applySettings(clean) // this admin tab uses the new values right away
+      const res = await writeJson(SETTINGS_PATH, clean, remote.sha, 'Settings: update school details')
+      applySettings(clean, { results: false }) // this admin tab uses the new school details right away
       setRemote({ status: 'ready', sha: res.sha, data: clean, exists: true })
       setWork(structuredClone(clean))
       setFlash({ kind: 'ok', text: 'Saved. The website updates in about a minute.' })
@@ -196,7 +137,7 @@ export default function SettingsView() {
       <section className="card st-bar">
         <div>
           <h2>Settings</h2>
-          <p className="muted small">Everything the website shows about the school, and when each result opens.
+          <p className="muted small">Everything the website shows about the school, and how to contact it.
             {!remote.exists && ' (Not saved yet: showing the built-in defaults.)'}</p>
         </div>
         <div className="a-status-actions">
@@ -208,14 +149,9 @@ export default function SettingsView() {
       {errors.length > 0 && <div className="alert bad"><b>Please fix:</b><ul>{errors.map((e) => <li key={e}>{e}</li>)}</ul></div>}
       {flash && <p className={`alert ${flash.kind}`}>{flash.text} {flash.kind === 'ok' && <a href={actionsUrl} target="_blank" rel="noreferrer">See progress <Icon name="external" /></a>}</p>}
 
-      <section className="card st-sec">
+      <section className="card st-sec st-moved">
         <h3><Icon name="clock" /> Result publish times</h3>
-        <p className="muted small">Until this time visitors see a countdown, even if the result is already uploaded; then it appears by itself. The result card’s “ফল প্রকাশের তারিখ” uses this date.</p>
-        <div className="st-publish-list">
-          {RESULTS.map((r) => (
-            <PublishTime key={r.id} result={r} value={work.results[r.id]} onChange={(v) => setResult(r.id, v)} now={now} />
-          ))}
-        </div>
+        <p className="muted small">Each result now has its own publish time, classes and exam name. Set them in <a href="#results">Results</a> (the ✎ button next to a result).</p>
       </section>
 
       <section className="card st-sec">

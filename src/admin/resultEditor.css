@@ -15,3 +15,6 @@
   .re-start .a-row button { flex: 1 1 100%; }
 }
 .re-stat.wait b { color: var(--amber); }
+.re-back { justify-self: start; display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; font-size: .9rem; color: var(--green); text-decoration: none; margin-bottom: -.4rem; }
+.re-back:hover { text-decoration: underline; }
+.ri-chip { font-weight: 700; font-size: .78rem; padding: .1rem .55rem; border-radius: 999px; background: #eef2f0; color: var(--ink); }

@@ -9,6 +9,7 @@ import Dashboard from './Dashboard.jsx'
 import { AdminLang, makeAdminT, initialAdminLang, ADMIN_LANG_KEY } from './adminI18n.js'
 import NoticesEditor from './NoticesEditor.jsx'
 import ResultEditor from './ResultEditor.jsx'
+import ResultsManager from './ResultsManager.jsx'
 import { getToken, setToken, clearToken, verifyAccess, tokenUrl, GitHubError } from './github.js'
 
 const en = (v) => (v && typeof v === 'object' ? v.en : v)
@@ -65,9 +66,14 @@ function SignIn({ onSignedIn }) {
 
 /* ---------------- Shell ---------------- */
 
-const TABS = ['dashboard', ...RESULTS.map((r) => r.id), 'people', 'notices', 'settings']
+// Pages: #dashboard, #results (list; #results/edit/<id> opens a result's details), #result/<id>
+// (one result's editor), #people, #notices, #settings. Old links like #exam open #result/exam.
+const TABS = ['dashboard', 'results', 'people', 'notices', 'settings']
 function tabFromHash() {
-  const h = window.location.hash.replace(/^#/, '')
+  const h = decodeURIComponent(window.location.hash.replace(/^#/, ''))
+  if (h.startsWith('results/')) return 'results'
+  if (h.startsWith('result/') && RESULTS.some((r) => `result/${r.id}` === h)) return h
+  if (RESULTS.some((r) => r.id === h)) return `result/${h}`
   return TABS.includes(h) ? h : TABS[0]
 }
 
@@ -95,6 +101,8 @@ export default function Admin() {
   }
   // The open page lives in the address (#exam, #people…) so a reload stays on it.
   const [tab, setTabState] = useState(tabFromHash)
+  const [, setVersion] = useState(0)
+  const bump = useCallback(() => setVersion((v) => v + 1), [])
   const setTab = (id) => {
     setTabState(id)
     if (window.location.hash !== `#${id}`) window.history.replaceState(null, '', `#${id}`)
@@ -139,7 +147,8 @@ export default function Admin() {
           : tab === 'settings' ? <SettingsView />
             : tab === 'notices' ? <NoticesEditor />
               : tab === 'people' ? <PeopleView />
-                : <ResultEditor key={tab} config={RESULTS.find((r) => r.id === tab)} />}
+                : tab === 'results' ? <ResultsManager onChange={bump} />
+                  : <ResultEditor key={tab} config={RESULTS.find((r) => `result/${r.id}` === tab)} />}
       </Layout>
     </AdminLang.Provider>
   )

@@ -7,6 +7,8 @@
 //                "established", "eiin", "schoolCode", "centreCode", "contact", "email", "facebook" },
 //   "results": { "exam": { "publishAt": "2026-12-24T12:00:00+06:00" | null, "examTitle": "…" }, … }
 // }
+// "results" is the old place for publish times: used only while public/results/catalog.json
+// does not exist yet (results.js). Publish times are now set per result in the admin's Results.
 import { SCHOOL, RESULTS } from './config.js'
 
 export const SETTINGS_PATH = 'public/settings.json'
@@ -41,8 +43,10 @@ export function defaultSettings() {
   return { school, results }
 }
 
-// Copy settings over SCHOOL and RESULTS (in place).
-export function applySettings(s) {
+// Copy settings over SCHOOL and RESULTS (in place). The publish times here only matter until
+// the result list (results.js, public/results/catalog.json) exists; it is applied after this.
+// `results: false` updates the school details only (the admin panel, after saving Settings).
+export function applySettings(s, { results = true } = {}) {
   if (!s || typeof s !== 'object') return
   const school = s.school || {}
   for (const k of SCHOOL_TEXT_FIELDS) {
@@ -50,6 +54,7 @@ export function applySettings(s) {
     if (v && (v.en || v.bn)) SCHOOL[k] = { en: v.en || v.bn, bn: v.bn || v.en }
   }
   for (const k of SCHOOL_PLAIN_FIELDS) if (k in school) SCHOOL[k] = String(school[k] ?? '').trim()
+  if (!results) return
   for (const r of RESULTS) {
     const x = s.results?.[r.id]
     if (!x) continue

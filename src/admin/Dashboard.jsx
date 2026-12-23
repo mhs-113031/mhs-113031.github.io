@@ -10,25 +10,31 @@ import Icon from '../Icon.jsx'
 const getJson = (path) => fetch(`../${path}?t=${Date.now()}`, { cache: 'no-store' })
   .then((r) => (r.ok ? r.json() : null)).catch(() => null)
 
-function useSiteData() {
+// The results worth a card: the newest year's, plus any still counting down.
+function featured(now) {
+  const newest = RESULTS.reduce((y, r) => Math.max(y, Number(r.year) || 0), 0)
+  return RESULTS.filter((r) => Number(r.year) === newest || (r.publishAt && new Date(r.publishAt).getTime() > now)).slice(0, 4)
+}
+
+function useSiteData(list) {
   const [data, setData] = useState(null)
   useEffect(() => {
     let cancelled = false
     Promise.all([
-      Promise.all(RESULTS.map((r) => getJson(`results/${r.id}.json`))),
+      Promise.all(list.map((r) => getJson(`results/${r.id}.json`))),
       getJson('people/people.json'),
       getJson('notices.json'),
     ]).then(([results, people, notices]) => {
       if (cancelled) return
       setData({
-        results: Object.fromEntries(RESULTS.map((r, i) => [r.id, results[i]?.rows?.length ?? null])),
+        results: Object.fromEntries(list.map((r, i) => [r.id, results[i]?.rows?.length ?? null])),
         teachers: people?.teachers?.length ?? 0,
         staff: people?.staff?.length ?? 0,
         notices: (Array.isArray(notices) ? notices : notices?.notices || []).filter((n) => n?.active !== false).length,
       })
     })
     return () => { cancelled = true }
-  }, [])
+  }, [list])
   return data
 }
 
@@ -93,11 +99,12 @@ function useAgo() {
 
 export default function Dashboard({ login, onTab }) {
   const { t, num, pick, locale } = useAdminT()
-  const site = useSiteData()
+  const [now] = useState(() => Date.now())
+  const [cards] = useState(() => featured(now))
+  const site = useSiteData(cards)
   const activity = useActivity()
   const ago = useAgo()
   const [scrollBox, sentinel] = useSentinel(activity.loadMore, activity.status === 'ready' && !activity.done)
-  const [now] = useState(() => Date.now())
   const go = (id) => (e) => { e.preventDefault(); onTab(id) }
   const when = (iso) => new Date(iso).toLocaleString(locale, { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 
@@ -121,11 +128,11 @@ export default function Dashboard({ login, onTab }) {
       </section>
 
       <section className="db-cards">
-        {RESULTS.map((r) => {
+        {cards.map((r) => {
           const rows = site?.results?.[r.id]
           const open = !r.publishAt || new Date(r.publishAt).getTime() <= now
           return (
-            <a key={r.id} className="db-card" href={`#${r.id}`} onClick={go(r.id)}>
+            <a key={r.id} className="db-card" href={`#result/${r.id}`} onClick={go(`result/${r.id}`)}>
               <span className="db-ico" aria-hidden><Icon name={r.icon} /></span>
               <small>{pick(r.label)}</small>
               {site == null ? <b className="db-big">…</b>
@@ -154,8 +161,8 @@ export default function Dashboard({ login, onTab }) {
       <div className="db-split">
         <section className="card db-actions">
           <h3>{t('quickActions')}</h3>
-          <a href={`#${RESULTS[0].id}`} onClick={go(RESULTS[0].id)}><Icon name="upload" />{t('qaUpload')}</a>
-          <a href="#settings" onClick={go('settings')}><Icon name="clock" />{t('qaPublishTime')}</a>
+          <a href="#results" onClick={go('results')}><Icon name="upload" />{t('qaUpload')}</a>
+          <a href="#results" onClick={go('results')}><Icon name="clock" />{t('qaPublishTime')}</a>
           <a href="#people" onClick={go('people')}><Icon name="plus" />{t('qaPerson')}</a>
           <a href="#notices" onClick={go('notices')}><Icon name="notices" />{t('qaNotice')}</a>
           <a href="../" target="_blank" rel="noreferrer"><Icon name="globe" />{t('qaSite')} <Icon name="external" className="ext" /></a>
