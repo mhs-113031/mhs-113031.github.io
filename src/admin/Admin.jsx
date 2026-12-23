@@ -421,10 +421,26 @@ function ResultEditor({ config }) {
 
 /* ---------------- Shell ---------------- */
 
+const TABS = [...RESULTS.map((r) => r.id), 'people', 'notices']
+function tabFromHash() {
+  const h = window.location.hash.replace(/^#/, '')
+  return TABS.includes(h) ? h : TABS[0]
+}
+
 export default function Admin() {
   const [login, setLogin] = useState(null)
   const [checking, setChecking] = useState(!!getToken())
-  const [tab, setTab] = useState(RESULTS[0].id)
+  // The open tab lives in the address (#exam, #people…) so a reload stays on it.
+  const [tab, setTabState] = useState(tabFromHash)
+  const setTab = (id) => {
+    setTabState(id)
+    if (window.location.hash !== `#${id}`) window.history.replaceState(null, '', `#${id}`)
+  }
+  useEffect(() => {
+    const onHash = () => setTabState(tabFromHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
 
   useEffect(() => {
     if (!getToken()) return
