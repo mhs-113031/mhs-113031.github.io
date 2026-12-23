@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import Icon from '../Icon.jsx'
 import { SCHOOL, RESULTS, GITHUB } from '../config.js'
 import { formatPhone } from '../i18n.js'
 import PeopleView from './PeopleView.jsx'
@@ -8,7 +9,7 @@ import Dashboard from './Dashboard.jsx'
 import { AdminLang, makeAdminT, initialAdminLang, ADMIN_LANG_KEY } from './adminI18n.js'
 import NoticesEditor from './NoticesEditor.jsx'
 import ResultEditor from './ResultEditor.jsx'
-import { getToken, setToken, clearToken, verifyAccess, tokenUrl } from './github.js'
+import { getToken, setToken, clearToken, verifyAccess, tokenUrl, GitHubError } from './github.js'
 
 const en = (v) => (v && typeof v === 'object' ? v.en : v)
 
@@ -73,6 +74,19 @@ function tabFromHash() {
 export default function Admin() {
   const [login, setLogin] = useState(null)
   const [checking, setChecking] = useState(!!getToken())
+  const [checkError, setCheckError] = useState('') // network problem while checking a saved token
+  // Only a rejected token signs you out. A failed request (offline, or the page reloading
+  // mid-check, which cancels it) keeps the token so a reload never signs you out.
+  const runCheck = useCallback(() => {
+    verifyAccess()
+      .then(setLogin)
+      .catch((e) => {
+        if (e instanceof GitHubError && [401, 403, 404].includes(e.status)) clearToken()
+        else setCheckError(e.message ? `${e.message}.` : '')
+      })
+      .finally(() => setChecking(false))
+  }, [])
+  const checkAccess = () => { setChecking(true); setCheckError(''); runCheck() }
   const [lang, setLangState] = useState(initialAdminLang)
   const i18n = useMemo(() => makeAdminT(lang), [lang])
   const setLang = (code) => {
@@ -93,17 +107,26 @@ export default function Admin() {
   }, [])
 
   useEffect(() => {
-    if (!getToken()) return
-    verifyAccess().then(setLogin).catch(() => clearToken()).finally(() => setChecking(false))
-  }, [])
+    if (getToken()) runCheck() // `checking` already starts true when a token is saved
+  }, [runCheck])
 
-  const signOut = () => { clearToken(); setLogin(null) }
+  const signOut = () => { clearToken(); setLogin(null); setCheckError('') }
 
   if (checking || !login) {
     return (
       <AdminLang.Provider value={i18n}>
         <div className="app admin ad-auth">
-          {checking ? <main className="a-center"><p className="muted">Checking access…</p></main> : <SignIn onSignedIn={setLogin} />}
+          {checking ? <main className="a-center"><p className="muted">Checking access…</p></main>
+            : checkError ? (
+              <main className="a-center">
+                <div className="card a-signin">
+                  <h2>Could not reach GitHub</h2>
+                  <p className="muted">{checkError} You are still signed in. Check the internet connection and try again.</p>
+                  <button onClick={checkAccess}><Icon name="refresh" /> Try again</button>
+                  <button className="secondary" onClick={signOut}>Sign out</button>
+                </div>
+              </main>
+            ) : <SignIn onSignedIn={setLogin} />}
         </div>
       </AdminLang.Provider>
     )
