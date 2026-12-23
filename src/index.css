@@ -65,8 +65,6 @@ nav.main-nav { position: static; box-shadow: none; }
   color: var(--ink); font-weight: 600; font-size: .95rem; white-space: nowrap; }
 .burger-menu a:hover { background: var(--green-soft); }
 .burger-menu a.active { color: var(--green); background: var(--green-soft); }
-.nav-short { display: none; }
-@media (max-width: 520px) { .nav-long { display: none; } .nav-short { display: inline; } }
 /* "People" dropdown in the menu bar */
 nav .nav-drop { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: .8rem .9rem;
   font-weight: 600; color: var(--muted); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: .3rem; }
@@ -82,7 +80,31 @@ nav .nav-drop.active { color: var(--green); border-bottom-color: var(--green); }
 .nav-menu a.active { color: var(--green); background: var(--green-soft); }
 .burger-group { padding: .55rem .85rem .2rem; margin-top: .25rem; border-top: 1px solid var(--line); font-size: .75rem;
   font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
-.burger-menu a.sub { padding-left: 1.1rem; }
+.burger-menu a.sub { padding-left: 1.1rem; display: flex; align-items: center; gap: .5rem; }
+/* Nested submenus (Results ▾ → Exam ▸ → 2026 ▸ → Final) */
+.nav-sub { position: relative; }
+.nav-sub-btn { display: flex; width: 100%; gap: .55rem; align-items: center; padding: .6rem .85rem; border: 0;
+  border-radius: 8px; background: none; color: var(--ink); font: inherit; font-weight: 600; font-size: .95rem;
+  text-align: left; white-space: nowrap; cursor: pointer; }
+.nav-sub-btn:hover, .nav-sub.open > .nav-sub-btn { background: var(--green-soft); }
+.nav-sub-btn.has-active { color: var(--green); }
+.nav-sub-label { flex: 1; }
+.nav-sub-btn .chev { opacity: .6; transition: transform .15s; }
+.nav-submenu { position: absolute; left: calc(100% + .45rem); top: -.35rem; z-index: 1; min-width: 170px; background: #fff;
+  border: 1px solid var(--line); border-radius: 12px; padding: .35rem; box-shadow: 0 12px 28px rgba(0,0,0,.18);
+  animation: popin .12s ease-out; }
+/* invisible bridge over the gap, so the mouse can cross to the submenu */
+.nav-submenu::before { content: ''; position: absolute; top: 0; bottom: 0; left: -.5rem; width: .5rem; }
+.nav-submenu.flip { left: auto; right: calc(100% + .45rem); }
+.nav-submenu.flip::before { left: auto; right: -.5rem; }
+/* Tap mode (phones, burger menu): submenus open in place, indented under a guide line */
+.nav-submenu.inline { position: static; min-width: 0; border: 0; border-left: 2px solid var(--line); border-radius: 0;
+  box-shadow: none; padding: .1rem 0 .1rem .4rem; margin: .1rem 0 .2rem 1.35rem; animation: none; }
+.nav-submenu.inline::before { content: none; }
+.nav-menu.tap .nav-sub.open > .nav-sub-btn .chev, .burger-menu .nav-sub.open > .nav-sub-btn .chev { transform: rotate(90deg); }
+.burger-menu .nav-sub-btn.sub { padding-left: 1.1rem; }
+.burger-menu .nav-submenu.inline { margin-left: 1.6rem; }
+.burger-menu .nav-submenu.inline a.sub, .burger-menu .nav-submenu.inline .nav-sub-btn.sub { padding-left: .7rem; }
 .burger-menu a.sep { margin-top: .25rem; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; }
 /* ---------- Home (landing page) ---------- */
 .home { display: grid; gap: 2rem; }

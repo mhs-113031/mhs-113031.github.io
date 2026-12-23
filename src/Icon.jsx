@@ -4,7 +4,7 @@ import {
   GraduationCap, FilePen, Presentation, BriefcaseBusiness, Users, Landmark, School, Phone, Mail, MapPin,
   Map, MessageCircle, Megaphone, Clock, Hourglass, RefreshCw, Trophy, Info, FileText, Printer, Link,
   TriangleAlert, Eye, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, ExternalLink, Check, FolderOpen, Lock,
-  Construction, Upload, Download, Plus, Globe, Settings, LayoutDashboard, Camera, ChevronDown, ChevronsLeft,
+  Construction, Upload, Download, Plus, Globe, Settings, LayoutDashboard, Camera, ChevronDown, ChevronRight, ChevronsLeft,
   ChevronsRight, LogOut, Menu, X, Copy, CalendarDays, UserRound,
 } from 'lucide-react'
 
@@ -16,7 +16,7 @@ const ICONS = {
   warning: TriangleAlert, eye: Eye, back: ArrowLeft, next: ArrowRight, up: ArrowUp, down: ArrowDown,
   external: ExternalLink, check: Check, folder: FolderOpen, lock: Lock, construction: Construction,
   upload: Upload, download: Download, plus: Plus, globe: Globe, settings: Settings, dashboard: LayoutDashboard,
-  camera: Camera, caret: ChevronDown, collapse: ChevronsLeft, expand: ChevronsRight, signout: LogOut,
+  camera: Camera, caret: ChevronDown, chevron: ChevronRight, collapse: ChevronsLeft, expand: ChevronsRight, signout: LogOut,
   menu: Menu, close: X, copy: Copy, calendar: CalendarDays, user: UserRound,
 }
 

@@ -31,12 +31,15 @@ export const GITHUB = {
 // Settings tab overrides it via public/settings.json, as it does the SCHOOL details) and the
 // automatic check at publish time. Use null if the time isn't fixed yet.
 // The page goes live when public/results/<id>.json exists.
+// `menu` builds the Results menu tree: Results ▾ → Admission; Exam → 2026 → Final.
+// Pages that share leading labels (e.g. a later 'Exam' → '2027' → 'Half-yearly') are grouped together.
 export const RESULTS = [
   {
     id: 'admission',
     icon: 'admission',
     label: { en: 'Admission Result', bn: 'ভর্তির ফলাফল' },
-    navLabel: { en: 'Admission', bn: 'ভর্তি' }, // shorter menu text on phones
+    // Place in the "Results ▾" menu: groups first, then this page's own label.
+    menu: [{ en: 'Admission', bn: 'ভর্তি' }],
     title: { en: 'Admission Result', bn: 'ভর্তি পরীক্ষার ফলাফল' },
     description: {
       en: 'Check whether you have been selected for admission.',
@@ -52,7 +55,7 @@ export const RESULTS = [
     id: 'exam',
     icon: 'exam',
     label: { en: 'Exam Result', bn: 'পরীক্ষার ফলাফল' },
-    navLabel: { en: 'Exam', bn: 'পরীক্ষা' },
+    menu: [{ en: 'Exam', bn: 'পরীক্ষা' }, { en: '2026', bn: '২০২৬' }, { en: 'Final', bn: 'বার্ষিক' }],
     title: { en: 'Final Exam Result', bn: 'বার্ষিক পরীক্ষার ফলাফল' },
     description: {
       en: 'Check your final examination result.',
