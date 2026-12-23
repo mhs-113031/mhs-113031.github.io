@@ -24,7 +24,7 @@ function useSiteData() {
         results: Object.fromEntries(RESULTS.map((r, i) => [r.id, results[i]?.rows?.length ?? null])),
         teachers: people?.teachers?.length ?? 0,
         staff: people?.staff?.length ?? 0,
-        notices: (Array.isArray(notices) ? notices : notices?.notices || []).length,
+        notices: (Array.isArray(notices) ? notices : notices?.notices || []).filter((n) => n?.active !== false).length,
       })
     })
     return () => { cancelled = true }

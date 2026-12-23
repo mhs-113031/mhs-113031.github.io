@@ -3,6 +3,7 @@ import { NOTICES } from './config.js'
 
 // Notices live in public/notices.json (edited from the admin panel):
 //   { "notices": [ { "date": "2026-12-24", "text": { "en": "...", "bn": "..." } } ] }
+// A notice with "active": false is hidden on the site.
 // If that file doesn't exist yet, the NOTICES list in config.js is shown instead.
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -16,7 +17,8 @@ export function normalizeNotices(list) {
       const bn = (t.bn || '').trim()
       return { ...n, text: { en: en || bn, bn: bn || en } }
     })
-    .filter((n) => n.text.en)
+    // Deactivated in the admin panel ("active": false): kept in the file, hidden on the site.
+    .filter((n) => n.text.en && n.active !== false)
     .map((n, i) => ({ n, i }))
     .sort((a, b) => {
       const da = ISO_DATE.test(a.n.date) ? a.n.date : ''

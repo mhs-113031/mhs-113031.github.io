@@ -6,6 +6,7 @@ import {
   TriangleAlert, Eye, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, ExternalLink, Check, FolderOpen, Lock,
   Construction, Upload, Download, Plus, Globe, Settings, LayoutDashboard, Camera, ChevronDown, ChevronRight, ChevronsLeft,
   ChevronsRight, LogOut, Menu, X, Copy, CalendarDays, UserRound, Pencil, Trash2, Search, Columns3,
+  EllipsisVertical, EyeOff,
 } from 'lucide-react'
 
 const ICONS = {
@@ -19,6 +20,7 @@ const ICONS = {
   camera: Camera, caret: ChevronDown, chevron: ChevronRight, collapse: ChevronsLeft, expand: ChevronsRight, signout: LogOut,
   menu: Menu, close: X, copy: Copy, calendar: CalendarDays, user: UserRound,
   edit: Pencil, trash: Trash2, search: Search, columns: Columns3,
+  more: EllipsisVertical, hide: EyeOff,
 }
 
 export default function Icon({ name, className = '', ...rest }) {
