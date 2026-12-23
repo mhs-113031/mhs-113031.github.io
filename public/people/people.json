@@ -1,0 +1,227 @@
+{
+  "updated": "2026-12-23",
+  "teachers": [
+    {
+      "id": "p01",
+      "name": {
+        "bn": "রতন চন্দ্র দেবনাথ",
+        "en": ""
+      },
+      "role": {
+        "en": "Head Teacher",
+        "bn": "প্রধান শিক্ষক"
+      },
+      "photo": ""
+    },
+    {
+      "id": "p02",
+      "name": {
+        "bn": "মোঃ মিজানুর রহমান",
+        "en": ""
+      },
+      "role": {
+        "en": "Assistant Head Teacher",
+        "bn": "সহকারী প্রধান শিক্ষক"
+      },
+      "photo": ""
+    },
+    {
+      "id": "p03",
+      "name": {
+        "bn": "আজিজুল ইসলাম",
+        "en": ""
+      },
+      "role": {
+        "en": "Assistant Teacher",
+        "bn": "সহকারী শিক্ষক"
+      },
+      "photo": ""
+    },
+    {
+      "id": "p04",
+      "name": {
+        "bn": "মোঃ হুমায়ুন কবীর",
+        "en": ""
+      },
+      "role": {
+        "en": "Assistant Teacher",
+        "bn": "সহকারী শিক্ষক"
+      },
+      "photo": ""
+    },
+    {
+      "id": "p05",
+      "name": {
+        "bn": "মোঃ আনিছুল হক খান",
+        "en": ""
+      },
+      "role": {
+        "en": "Assistant Teacher",
+        "bn": "সহকারী শিক্ষক"
+      },
+      "photo": ""
+    },
+    {
+      "id": "p06",
+      "name": {
+        "bn": "মোঃ মোতাহার হোসেন",
+        "en": ""
+      },
+      "role": {
+        "en": "Assistant Teacher",
+        "bn": "সহকারী শিক্ষক"
+      },
+      "photo": ""
+    },
+    {
+      "id": "p07",
+      "name": {
+        "bn": "সুমন্তলাল ভট্টাচার্য",
+        "en": ""
+      },
+      "role": {
+        "en": "Assistant Teacher",
+        "bn": "সহকারী শিক্ষক"
+      },
+      "photo": ""
+    },
+    {
+      "id": "p08",
+      "name": {
+        "bn": "মোঃ গোলাম মোস্তফা",
+        "en": ""
+      },
+      "role": {
+        "en": "Assistant Teacher",
+        "bn": "সহকারী শিক্ষক"
+      },
+      "photo": ""
+    },
+    {
+      "id": "p09",
+      "name": {
+        "bn": "রেখা আক্তার",
+        "en": ""
+      },
+      "role": {
+        "en": "Assistant Teacher",
+        "bn": "সহকারী শিক্ষক"
+      },
+      "photo": ""
+    },
+    {
+      "id": "p10",
+      "name": {
+        "bn": "মোঃ নাসির উদ্দিন ভূঞা",
+        "en": ""
+      },
+      "role": {
+        "en": "Assistant Teacher",
+        "bn": "সহকারী শিক্ষক"
+      },
+      "photo": ""
+    },
+    {
+      "id": "p11",
+      "name": {
+        "bn": "আব্দুল মতিন",
+        "en": ""
+      },
+      "role": {
+        "en": "Assistant Teacher",
+        "bn": "সহকারী শিক্ষক"
+      },
+      "photo": ""
+    },
+    {
+      "id": "p12",
+      "name": {
+        "bn": "মোহাম্মদ শহিদুল ইসলাম",
+        "en": ""
+      },
+      "role": {
+        "en": "Assistant Teacher",
+        "bn": "সহকারী শিক্ষক"
+      },
+      "photo": ""
+    },
+    {
+      "id": "p13",
+      "name": {
+        "bn": "রওজাতুর রহমান অয়ন",
+        "en": ""
+      },
+      "role": {
+        "en": "Assistant Teacher",
+        "bn": "সহকারী শিক্ষক"
+      },
+      "subject": {
+        "en": "ICT",
+        "bn": "আইসিটি"
+      },
+      "photo": ""
+    }
+  ],
+  "staff": [
+    {
+      "id": "p14",
+      "name": {
+        "bn": "লাভলী আক্তার",
+        "en": ""
+      },
+      "role": {
+        "en": "Office Assistant",
+        "bn": "অফিস সহকারী"
+      },
+      "photo": ""
+    },
+    {
+      "id": "p15",
+      "name": {
+        "bn": "শেখ রিয়াদ",
+        "en": ""
+      },
+      "role": {
+        "en": "Security Guard",
+        "bn": "নিরাপত্তাকর্মী"
+      },
+      "photo": ""
+    },
+    {
+      "id": "p16",
+      "name": {
+        "bn": "দিদারুল আলম",
+        "en": ""
+      },
+      "role": {
+        "en": "Office Helper",
+        "bn": "অফিস সহায়ক"
+      },
+      "photo": ""
+    },
+    {
+      "id": "p17",
+      "name": {
+        "bn": "স্মৃতি রানী দাস",
+        "en": ""
+      },
+      "role": {
+        "en": "Attendant (Aya)",
+        "bn": "আয়া"
+      },
+      "photo": ""
+    },
+    {
+      "id": "p18",
+      "name": {
+        "bn": "সাবেকুন্নেহার",
+        "en": ""
+      },
+      "role": {
+        "en": "Cleaner",
+        "bn": "পরিচ্ছন্নতাকর্মী"
+      },
+      "photo": ""
+    }
+  ]
+}

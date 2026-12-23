@@ -114,36 +114,5 @@ export const PEOPLE = [
   { id: 'staff', icon: '🧑‍💼' },
 ]
 
-// PUBLIC lists: shown to everyone. Only name, designation and subject here.
-// Never add phone numbers, birth dates or other private details to this file: the repo
-// and the built site are public. Those live in private/people/staff-private.json and are
-// opened in the admin panel (Teachers & Staff) from your computer only.
-// Optional fields: subject ({ en, bn }), photo (a file in public/, e.g. './people/01.jpg').
-// Source: "Teacher and Staff With Number.pdf" (16-06-2026), in the same order.
-const ROLE = {
-  head: { en: 'Head Teacher', bn: 'প্রধান শিক্ষক' },
-  asstHead: { en: 'Assistant Head Teacher', bn: 'সহকারী প্রধান শিক্ষক' },
-  asst: { en: 'Assistant Teacher', bn: 'সহকারী শিক্ষক' },
-}
-export const TEACHERS = [
-  { name: 'রতন চন্দ্র দেবনাথ', role: ROLE.head },
-  { name: 'মোঃ মিজানুর রহমান', role: ROLE.asstHead },
-  { name: 'আজিজুল ইসলাম', role: ROLE.asst },
-  { name: 'মোঃ হুমায়ুন কবীর', role: ROLE.asst },
-  { name: 'মোঃ আনিছুল হক খান', role: ROLE.asst },
-  { name: 'মোঃ মোতাহার হোসেন', role: ROLE.asst },
-  { name: 'সুমন্তলাল ভট্টাচার্য', role: ROLE.asst },
-  { name: 'মোঃ গোলাম মোস্তফা', role: ROLE.asst },
-  { name: 'রেখা আক্তার', role: ROLE.asst },
-  { name: 'মোঃ নাসির উদ্দিন ভূঞা', role: ROLE.asst },
-  { name: 'আব্দুল মতিন', role: ROLE.asst },
-  { name: 'মোহাম্মদ শহিদুল ইসলাম', role: ROLE.asst },
-  { name: 'রওজাতুর রহমান অয়ন', role: ROLE.asst, subject: { en: 'ICT', bn: 'আইসিটি' } },
-]
-export const STAFF = [
-  { name: 'লাভলী আক্তার', role: { en: 'Office Assistant', bn: 'অফিস সহকারী' } },
-  { name: 'শেখ রিয়াদ', role: { en: 'Security Guard', bn: 'নিরাপত্তাকর্মী' } },
-  { name: 'দিদারুল আলম', role: { en: 'Office Helper', bn: 'অফিস সহায়ক' } },
-  { name: 'স্মৃতি রানী দাস', role: { en: 'Attendant (Aya)', bn: 'আয়া' } },
-  { name: 'সাবেকুন্নেহার', role: { en: 'Cleaner', bn: 'পরিচ্ছন্নতাকর্মী' } },
-]
+// The Teachers & Staff lists live in public/people/people.json and are edited in the
+// admin panel (Teachers & Staff). Public details only: never add phone numbers or birth dates.
