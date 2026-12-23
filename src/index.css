@@ -544,6 +544,8 @@ td.empty { text-align: center; color: var(--muted); padding: 1.5rem; cursor: def
 .footer-copy { display: flex; align-items: center; gap: .6rem; margin: 0; }
 .footer-copy img { width: 28px; height: 28px; border-radius: 50%; background: #fff; flex: none; }
 .footer-copy b { color: #fff; font-weight: 600; }
+.footer-visitors { display: flex; align-items: center; gap: 1rem; margin: 0; white-space: nowrap; }
+.online-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #4ade80; margin-right: .4rem; }
 .footer-links { display: flex; align-items: center; gap: 1.25rem; }
 .footer-links a { color: #fff; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: .35rem;
   opacity: .9; transition: opacity .15s; }

@@ -27,6 +27,11 @@ export const GITHUB = {
   branch: 'main',
 }
 
+// Visit counter and "online now" in the footer (visitors.js): the Firebase Realtime Database
+// address, e.g. 'https://<project>-default-rtdb.asia-southeast1.firebasedatabase.app' (no slash
+// at the end). It is public, not a secret. Leave '' to turn the counter off.
+export const VISITORS_DB = 'https://mhs-arbs23-default-rtdb.asia-southeast1.firebasedatabase.app'
+
 // The 2026 result pages, used only until the admin panel saves the result list
 // (public/results/catalog.json, see results.js), which then lists every result year by year.
 // Their publish times come from public/settings.json until then.

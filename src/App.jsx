@@ -8,6 +8,7 @@ import Contact from './Contact.jsx'
 import { useNotices, formatNoticeDate } from './useNotices.js'
 import { LANGS, LangContext, initialLang, makeT } from './i18n.js'
 import Icon from './Icon.jsx'
+import Visitors from './Visitors.jsx'
 
 const YEAR = new Date().getFullYear()
 
@@ -321,6 +322,7 @@ export default function App() {
               <img src="./logo-192.png" alt="" width="28" height="28" />
               <span>© {i18n.num(YEAR)} <b>{pick(SCHOOL.name)}</b> · {t('allRights')}</span>
             </p>
+            <Visitors />
             <div className="footer-links">
               <a href="#contact">{t('contact')}</a>
               {SCHOOL.facebook && (
