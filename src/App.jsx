@@ -199,8 +199,10 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang
-    document.title = active ? `${pick(active.label)} — ${pick(SCHOOL.name)}`
+    const title = active ? `${pick(active.label)} — ${pick(SCHOOL.name)}`
       : route.tab === 'contact' || peoplePage ? `${t(route.tab)} — ${pick(SCHOOL.name)}` : pick(SCHOOL.name)
+    // "Dev | …" on the dev server (npm run dev), so it isn't confused with the live site.
+    document.title = import.meta.env.DEV ? `Dev | ${title}` : title
   }, [lang, active, pick, route.tab, t, peoplePage])
 
   const setRoll = (input) => {
