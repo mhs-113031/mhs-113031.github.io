@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { RESULTS } from '../config.js'
 import { api } from './peopleApi.js'
 import { actionsUrl } from './github.js'
@@ -32,19 +32,52 @@ function useSiteData() {
   return data
 }
 
+const PAGE = 20
+
+// Latest deploy run, plus the change history one page at a time (more is loaded as the list scrolls).
 function useActivity() {
-  const [state, setState] = useState({ status: 'loading' })
+  const [run, setRun] = useState(null)
+  const [state, setState] = useState({ status: 'loading', commits: [], page: 0, done: false })
+  const busy = useRef(false)
+
   useEffect(() => {
     let cancelled = false
-    Promise.all([
-      api('/commits?per_page=8'),
-      api('/actions/runs?per_page=1').catch(() => null),
-    ]).then(([commits, runs]) => {
-      if (!cancelled) setState({ status: 'ready', commits, run: runs?.workflow_runs?.[0] || null })
-    }).catch((e) => !cancelled && setState({ status: 'error', error: e.message }))
+    api('/actions/runs?per_page=1').then((r) => !cancelled && setRun(r?.workflow_runs?.[0] || null)).catch(() => {})
     return () => { cancelled = true }
   }, [])
-  return state
+
+  const pos = useRef({ page: 0, done: false })
+  const loadMore = useCallback(() => {
+    if (busy.current || pos.current.done) return
+    busy.current = true
+    const page = pos.current.page + 1
+    setState((cur) => (cur.status === 'error' ? { ...cur, status: 'loading' } : cur))
+    api(`/commits?per_page=${PAGE}&page=${page}`)
+      .then((list) => {
+        pos.current = { page, done: list.length < PAGE }
+        setState((cur) => ({
+          status: 'ready', page, done: list.length < PAGE,
+          commits: [...cur.commits, ...list.filter((c) => !cur.commits.some((o) => o.sha === c.sha))],
+        }))
+      })
+      .catch((e) => setState((cur) => ({ ...cur, status: cur.commits.length ? 'ready' : 'error', error: e.message })))
+      .finally(() => { busy.current = false })
+  }, [])
+
+  useEffect(() => { loadMore() }, [loadMore])
+  return { ...state, run, loadMore }
+}
+
+// Calls onHit whenever the sentinel scrolls into view inside the scroll box.
+function useSentinel(onHit, active) {
+  const box = useRef(null), end = useRef(null)
+  useEffect(() => {
+    if (!active || !end.current) return
+    const io = new IntersectionObserver((es) => es[0].isIntersecting && onHit(), { root: box.current, rootMargin: '120px' })
+    io.observe(end.current)
+    return () => io.disconnect()
+  }, [onHit, active])
+  return [box, end]
 }
 
 function useAgo() {
@@ -63,6 +96,7 @@ export default function Dashboard({ login, onTab }) {
   const site = useSiteData()
   const activity = useActivity()
   const ago = useAgo()
+  const [scrollBox, sentinel] = useSentinel(activity.loadMore, activity.status === 'ready' && !activity.done)
   const [now] = useState(() => Date.now())
   const go = (id) => (e) => { e.preventDefault(); onTab(id) }
   const when = (iso) => new Date(iso).toLocaleString(locale, { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
@@ -130,21 +164,23 @@ export default function Dashboard({ login, onTab }) {
         <section className="card db-recent">
           <h3>{t('recent')}</h3>
           <p className="muted small">{t('recentSub')}</p>
-          {activity.status === 'loading' && <p className="muted">{t('loading')}</p>}
-          {activity.status === 'error' && <p className="muted">{t('couldNotLoad')}: {activity.error}</p>}
-          {activity.status === 'ready' && (
+          <div className="db-scroll" ref={scrollBox}>
+            {activity.status === 'error' && <p className="muted">{t('couldNotLoad')}: {activity.error}</p>}
             <ul className="db-feed">
               {activity.commits.map((c) => (
                 <li key={c.sha}>
                   <span className="db-feed-dot" aria-hidden />
                   <div>
-                    <a href={c.html_url} target="_blank" rel="noreferrer" lang="en">{c.commit.message.split('\n')[0]}</a>
-                    <small className="muted">{ago(c.commit.author.date)} · {c.author?.login || c.commit.author.name}</small>
+                    <a href={c.html_url} target="_blank" rel="noreferrer" lang="en" title={c.commit.message.split('\n')[0]}>{c.commit.message.split('\n')[0]}</a>
+                    <small className="muted" title={when(c.commit.author.date)}>{ago(c.commit.author.date)} · {c.author?.login || c.commit.author.name}</small>
                   </div>
                 </li>
               ))}
             </ul>
-          )}
+            {activity.status === 'loading' && <p className="muted small db-more">{t('loading')}</p>}
+            {activity.status === 'ready' && !activity.done && <div ref={sentinel} className="db-more"><p className="muted small">{t('loading')}</p></div>}
+            {activity.status === 'ready' && activity.done && activity.commits.length > 0 && <p className="muted small db-more">{t('feedEnd')}</p>}
+          </div>
         </section>
       </div>
     </div>
