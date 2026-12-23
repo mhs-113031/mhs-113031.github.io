@@ -208,20 +208,25 @@ export default function ResultPage({ config, roll, onRoll }) {
   // Hide columns that no student in these rows uses (e.g. Class 9 subjects for Class 6).
   const columns = useMemo(() => allColumns.filter((c) => rows.some((r) => r[c])), [allColumns, rows])
   const sheetMode = hasMarksSheet(allColumns)
-  const listColumns = useMemo(() => {
-    if (sheetMode) {
-      const picked = SHEET_LIST.filter((c) => columns.includes(c))
-      if (picked.length >= 3) return picked
-    }
-    const lc = hasClasses && cls ? columns.filter((c) => c !== classCol) : columns
-    return lc.length > LIST_MAX_COLS + 2 ? lc.slice(0, LIST_MAX_COLS) : lc
-  }, [columns, hasClasses, cls, classCol, sheetMode])
   const cols = useMemo(() => ({
     key: findKeyColumn(allColumns),
     name: findNameColumn(allColumns),
     status: findStatusColumn(allColumns),
     merit: findMeritColumn(allColumns),
   }), [allColumns])
+  const listColumns = useMemo(() => {
+    // Admission: the list shows who is where (roll, name, merit, status); marks stay on each card.
+    if (config.kind === 'admission') {
+      const picked = [cols.key, cols.name, cols.merit, cols.status].filter((c) => c && columns.includes(c))
+      if (picked.length >= 2) return [...new Set(picked)]
+    }
+    if (sheetMode) {
+      const picked = SHEET_LIST.filter((c) => columns.includes(c))
+      if (picked.length >= 3) return picked
+    }
+    const lc = hasClasses && cls ? columns.filter((c) => c !== classCol) : columns
+    return lc.length > LIST_MAX_COLS + 2 ? lc.slice(0, LIST_MAX_COLS) : lc
+  }, [columns, hasClasses, cls, classCol, sheetMode, config.kind, cols])
   const searchRoll = hasClasses ? routeRoll : roll
   // Per class: students and how many passed / were selected (for the class overview cards).
   const classStats = useMemo(() => {
@@ -401,7 +406,7 @@ export default function ResultPage({ config, roll, onRoll }) {
         {view === 'one' ? (
           <div className="res-panel" role="tabpanel" id={`panel-${config.id}-one`} aria-labelledby={`tab-${config.id}-one`}>
             <form className="search" onSubmit={submit} role="search">
-              {manyClasses && (
+              {hasClasses && (
                 <div className="field">
                   <span className="field-label"><b className="step">{num(1)}</b> {t('selectClass')}</span>
                   <ClassPicker classes={classes} cls={cls} onPick={pickClass} label={t('selectClass')} format={classLabel} />
@@ -410,7 +415,7 @@ export default function ResultPage({ config, roll, onRoll }) {
               )}
               <div className="field">
                 <label className="field-label" htmlFor={`q-${config.id}`}>
-                  {manyClasses && <b className="step">{num(2)}</b>} {t('enterKey', { key: cols.key })}
+                  {hasClasses && <b className="step">{num(2)}</b>} {t('enterKey', { key: cols.key })}
                 </label>
                 <div className="search-row">
                   <div className="input-wrap">

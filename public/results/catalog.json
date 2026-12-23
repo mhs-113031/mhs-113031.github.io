@@ -33,8 +33,10 @@
     {
       "id": "admission",
       "kind": "admission",
-      "year": "2026",
-      "classes": [],
+      "year": "2027",
+      "classes": [
+        "6"
+      ],
       "publishAt": "2026-12-24T12:00:00+06:00",
       "show": true
     },
