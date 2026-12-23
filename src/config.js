@@ -99,7 +99,9 @@ export const FULL_MARKS = {
 
 // Pass marks legend in the card's top-right corner: [full, written pass, MCQ pass]
 // (two values, or null MCQ = one combined pass mark). Classes without an entry hide the legend.
-const JUNIOR_PASS = [[100, 23, 10], [50, 17], [25, 8]]
+// Classes 6-8, as the sheets were graded: pass on the subject total. Bangla and English
+// are passed on both papers together (150 -> 50), so paper 1 alone may be under 33.
+const JUNIOR_PASS = [[150, 50, null, 'বাংলা, ইংরেজি'], [100, 33], [50, 17, null, 'কৃষিশিক্ষা'], [25, 8]]
 // Class 9, as the sheets were graded: subjects with a practical (physics, chemistry, biology,
 // higher math, agriculture) pass at 17/8; English (written only) at 33 per paper; ICT at 8.
 // An optional 4th value labels rows that share a full mark.

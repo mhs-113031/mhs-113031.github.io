@@ -59,6 +59,7 @@ export default function ResultSheet({ row, config }) {
   const groups = layout(cls, group)
   const full = FULL_MARKS[cls] || {}
   const pass = PASS_MARKS[cls]
+  const splitPass = pass?.some(([, , b]) => b != null)
   const hasPractical = groups.some((gr) => gr.papers.some((p) => p.p && row[p.p]))
   const pct = parseFloat(field(row, /percent/i))
   const dob = field(row, /(birth|dob)/i)
@@ -80,13 +81,18 @@ export default function ResultSheet({ row, config }) {
           <span className="sheet-badge">রেজাল্ট কার্ড</span>
           {pass && (
             <table className="sheet-pass">
-              <thead><tr><th>মোট</th><th>রচনা. পাস</th><th>নৈর্ব্য. পাস</th></tr></thead>
+              <thead>
+                {/* Written/MCQ columns only when some subject has separate pass marks */}
+                {splitPass
+                  ? <tr><th>মোট</th><th>রচনা. পাস</th><th>নৈর্ব্য. পাস</th></tr>
+                  : <tr><th>মোট</th><th>পাস নম্বর</th></tr>}
+              </thead>
               <tbody>
                 {pass.map(([f, a, b, label], i) => (
                   <tr key={i}>
                     <td>{bn(f)}{label && <> ({label})</>}</td>
                     {b == null
-                      ? <td colSpan={2}>{bn(String(a).padStart(2, '0'))}</td>
+                      ? <td colSpan={splitPass ? 2 : 1}>{bn(String(a).padStart(2, '0'))}</td>
                       : <><td>{bn(a)}</td><td>{bn(b)}</td></>}
                   </tr>
                 ))}
