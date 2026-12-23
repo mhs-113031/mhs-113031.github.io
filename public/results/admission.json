@@ -1,0 +1,447 @@
+{
+  "title": "Admission Result 2027",
+  "subtitle": "Class 6",
+  "updated": "23 December 2026 at 22:41",
+  "columns": [
+    "Class",
+    "Roll",
+    "Name",
+    "Bangla",
+    "English",
+    "Mathematics",
+    "Total Marks",
+    "Merit Position"
+  ],
+  "rows": [
+    {
+      "Class": "6",
+      "Roll": "139",
+      "Name": "নন্দিতা দেবনাথ (জুঁই)",
+      "Bangla": "26",
+      "English": "19",
+      "Mathematics": "37",
+      "Total Marks": "82",
+      "Merit Position": "1"
+    },
+    {
+      "Class": "6",
+      "Roll": "109",
+      "Name": "তাসকিন হাসান সাদিক",
+      "Bangla": "23",
+      "English": "17",
+      "Mathematics": "33",
+      "Total Marks": "73",
+      "Merit Position": "2"
+    },
+    {
+      "Class": "6",
+      "Roll": "103",
+      "Name": "ইতি আক্তার",
+      "Bangla": "22",
+      "English": "19",
+      "Mathematics": "28",
+      "Total Marks": "69",
+      "Merit Position": "3"
+    },
+    {
+      "Class": "6",
+      "Roll": "123",
+      "Name": "মানসুরা আক্তার",
+      "Bangla": "24",
+      "English": "14",
+      "Mathematics": "21",
+      "Total Marks": "59",
+      "Merit Position": "4"
+    },
+    {
+      "Class": "6",
+      "Roll": "126",
+      "Name": "প্রিয়ন্ত",
+      "Bangla": "20",
+      "English": "12",
+      "Mathematics": "22",
+      "Total Marks": "54",
+      "Merit Position": "5"
+    },
+    {
+      "Class": "6",
+      "Roll": "129",
+      "Name": "খাদিজা আক্তার লামিয়া",
+      "Bangla": "21",
+      "English": "10",
+      "Mathematics": "23",
+      "Total Marks": "54",
+      "Merit Position": "6"
+    },
+    {
+      "Class": "6",
+      "Roll": "135",
+      "Name": "মোঃ তাহাসিন হোসেন মিয়া",
+      "Bangla": "22",
+      "English": "17",
+      "Mathematics": "11",
+      "Total Marks": "50",
+      "Merit Position": "7"
+    },
+    {
+      "Class": "6",
+      "Roll": "104",
+      "Name": "তাহাসিন ইসলাম",
+      "Bangla": "16",
+      "English": "17",
+      "Mathematics": "16",
+      "Total Marks": "49",
+      "Merit Position": "8"
+    },
+    {
+      "Class": "6",
+      "Roll": "113",
+      "Name": "মোঃ ইউনুস হোসাঈন",
+      "Bangla": "19",
+      "English": "9",
+      "Mathematics": "21",
+      "Total Marks": "49",
+      "Merit Position": "9"
+    },
+    {
+      "Class": "6",
+      "Roll": "117",
+      "Name": "ইয়াসিন আরাফাত ঈশান",
+      "Bangla": "17",
+      "English": "11",
+      "Mathematics": "19",
+      "Total Marks": "47",
+      "Merit Position": "10"
+    },
+    {
+      "Class": "6",
+      "Roll": "111",
+      "Name": "রেজাউল",
+      "Bangla": "15",
+      "English": "10",
+      "Mathematics": "17",
+      "Total Marks": "42",
+      "Merit Position": "11"
+    },
+    {
+      "Class": "6",
+      "Roll": "107",
+      "Name": "সোহানা আক্তার",
+      "Bangla": "17",
+      "English": "8",
+      "Mathematics": "16",
+      "Total Marks": "41",
+      "Merit Position": "12"
+    },
+    {
+      "Class": "6",
+      "Roll": "136",
+      "Name": "তন্ময় ভূঁইয়া",
+      "Bangla": "17",
+      "English": "12",
+      "Mathematics": "11",
+      "Total Marks": "40",
+      "Merit Position": "13"
+    },
+    {
+      "Class": "6",
+      "Roll": "143",
+      "Name": "সুরাইয়া আক্তার",
+      "Bangla": "17",
+      "English": "9",
+      "Mathematics": "11",
+      "Total Marks": "37",
+      "Merit Position": "14"
+    },
+    {
+      "Class": "6",
+      "Roll": "115",
+      "Name": "অনন্যা ইসলাম",
+      "Bangla": "12",
+      "English": "8",
+      "Mathematics": "16",
+      "Total Marks": "36",
+      "Merit Position": "15"
+    },
+    {
+      "Class": "6",
+      "Roll": "124",
+      "Name": "সিয়াম খান",
+      "Bangla": "16",
+      "English": "12",
+      "Mathematics": "8",
+      "Total Marks": "36",
+      "Merit Position": "16"
+    },
+    {
+      "Class": "6",
+      "Roll": "128",
+      "Name": "জান্নাতুল ফেরদাউস",
+      "Bangla": "17",
+      "English": "4",
+      "Mathematics": "15",
+      "Total Marks": "36",
+      "Merit Position": "17"
+    },
+    {
+      "Class": "6",
+      "Roll": "120",
+      "Name": "নুসরাত জাহান",
+      "Bangla": "18",
+      "English": "9",
+      "Mathematics": "7",
+      "Total Marks": "34",
+      "Merit Position": "18"
+    },
+    {
+      "Class": "6",
+      "Roll": "119",
+      "Name": "প্রিতী",
+      "Bangla": "14",
+      "English": "8",
+      "Mathematics": "10",
+      "Total Marks": "32",
+      "Merit Position": "19"
+    },
+    {
+      "Class": "6",
+      "Roll": "130",
+      "Name": "সিয়াম",
+      "Bangla": "12",
+      "English": "10",
+      "Mathematics": "8",
+      "Total Marks": "30",
+      "Merit Position": "20"
+    },
+    {
+      "Class": "6",
+      "Roll": "134",
+      "Name": "রাহিম",
+      "Bangla": "9",
+      "English": "15",
+      "Mathematics": "4",
+      "Total Marks": "28",
+      "Merit Position": "21"
+    },
+    {
+      "Class": "6",
+      "Roll": "121",
+      "Name": "মাহিন",
+      "Bangla": "10",
+      "English": "7",
+      "Mathematics": "10",
+      "Total Marks": "27",
+      "Merit Position": "22"
+    },
+    {
+      "Class": "6",
+      "Roll": "140",
+      "Name": "জান্নাতু আক্তার",
+      "Bangla": "8",
+      "English": "7",
+      "Mathematics": "12",
+      "Total Marks": "27",
+      "Merit Position": "23"
+    },
+    {
+      "Class": "6",
+      "Roll": "102",
+      "Name": "আবির হোসেন",
+      "Bangla": "13",
+      "English": "4",
+      "Mathematics": "9",
+      "Total Marks": "26",
+      "Merit Position": "24"
+    },
+    {
+      "Class": "6",
+      "Roll": "116",
+      "Name": "খাদিজা আক্তার",
+      "Bangla": "16",
+      "English": "3",
+      "Mathematics": "5",
+      "Total Marks": "24",
+      "Merit Position": "25"
+    },
+    {
+      "Class": "6",
+      "Roll": "127",
+      "Name": "তাকবিমুল হাসান সাইমুন",
+      "Bangla": "8",
+      "English": "11",
+      "Mathematics": "3",
+      "Total Marks": "22",
+      "Merit Position": "26"
+    },
+    {
+      "Class": "6",
+      "Roll": "114",
+      "Name": "ইব্রাহিম",
+      "Bangla": "4",
+      "English": "6",
+      "Mathematics": "11",
+      "Total Marks": "21",
+      "Merit Position": "27"
+    },
+    {
+      "Class": "6",
+      "Roll": "118",
+      "Name": "সৌরভ আহমেদ",
+      "Bangla": "8",
+      "English": "8",
+      "Mathematics": "5",
+      "Total Marks": "21",
+      "Merit Position": "28"
+    },
+    {
+      "Class": "6",
+      "Roll": "125",
+      "Name": "মোঃ তাহসিন ভূ্ঞা",
+      "Bangla": "10",
+      "English": "5",
+      "Mathematics": "5",
+      "Total Marks": "20",
+      "Merit Position": "29"
+    },
+    {
+      "Class": "6",
+      "Roll": "131",
+      "Name": "ইরফান মিয়া",
+      "Bangla": "7",
+      "English": "7",
+      "Mathematics": "5",
+      "Total Marks": "19",
+      "Merit Position": "30"
+    },
+    {
+      "Class": "6",
+      "Roll": "101",
+      "Name": "সৈয়দ রাফিউ",
+      "Bangla": "13",
+      "English": "0",
+      "Mathematics": "5",
+      "Total Marks": "18",
+      "Merit Position": "31"
+    },
+    {
+      "Class": "6",
+      "Roll": "132",
+      "Name": "আদিল",
+      "Bangla": "5",
+      "English": "1",
+      "Mathematics": "12",
+      "Total Marks": "18",
+      "Merit Position": "32"
+    },
+    {
+      "Class": "6",
+      "Roll": "112",
+      "Name": "মুন্নি আক্তার",
+      "Bangla": "2",
+      "English": "3",
+      "Mathematics": "12",
+      "Total Marks": "17",
+      "Merit Position": "33"
+    },
+    {
+      "Class": "6",
+      "Roll": "105",
+      "Name": "সাকিব",
+      "Bangla": "4",
+      "English": "1",
+      "Mathematics": "11",
+      "Total Marks": "16",
+      "Merit Position": "34"
+    },
+    {
+      "Class": "6",
+      "Roll": "137",
+      "Name": "সাব্বির আহমেদ",
+      "Bangla": "10",
+      "English": "1",
+      "Mathematics": "5",
+      "Total Marks": "16",
+      "Merit Position": "35"
+    },
+    {
+      "Class": "6",
+      "Roll": "108",
+      "Name": "সামিউল রহমান",
+      "Bangla": "8",
+      "English": "2",
+      "Mathematics": "5",
+      "Total Marks": "15",
+      "Merit Position": "36"
+    },
+    {
+      "Class": "6",
+      "Roll": "144",
+      "Name": "মোঃ ইয়াসিন মিয়া",
+      "Bangla": "2",
+      "English": "8",
+      "Mathematics": "5",
+      "Total Marks": "15",
+      "Merit Position": "37"
+    },
+    {
+      "Class": "6",
+      "Roll": "122",
+      "Name": "জিমান আক্তার সৃষ্টি",
+      "Bangla": "7",
+      "English": "1",
+      "Mathematics": "6",
+      "Total Marks": "14",
+      "Merit Position": "38"
+    },
+    {
+      "Class": "6",
+      "Roll": "133",
+      "Name": "মোসাদ্দিক বিল্লা মোজাহিদ",
+      "Bangla": "2",
+      "English": "2",
+      "Mathematics": "10",
+      "Total Marks": "14",
+      "Merit Position": "39"
+    },
+    {
+      "Class": "6",
+      "Roll": "110",
+      "Name": "সাইমা",
+      "Bangla": "4",
+      "English": "1",
+      "Mathematics": "6",
+      "Total Marks": "11",
+      "Merit Position": "40"
+    },
+    {
+      "Class": "6",
+      "Roll": "142",
+      "Name": "কারিমা আক্তার",
+      "Bangla": "4",
+      "English": "5",
+      "Mathematics": "2",
+      "Total Marks": "11",
+      "Merit Position": "41"
+    },
+    {
+      "Class": "6",
+      "Roll": "106",
+      "Name": "রিফাত মিল্কী",
+      "Bangla": "1",
+      "English": "1",
+      "Mathematics": "7",
+      "Total Marks": "9",
+      "Merit Position": "42"
+    },
+    {
+      "Class": "6",
+      "Roll": "141",
+      "Name": "অনন্ত",
+      "Bangla": "6",
+      "English": "0",
+      "Mathematics": "3",
+      "Total Marks": "9",
+      "Merit Position": "43"
+    }
+  ]
+}
