@@ -9,9 +9,25 @@ const devTitle = {
   transformIndexHtml: (html) => html.replace(/<title>/, '<title>Dev | '),
 }
 
+// Dev server only: /admin-mhs → /admin-mhs/ (GitHub Pages adds the slash itself; without it
+// Vite would serve the main site's index.html instead of the admin page).
+const adminSlash = {
+  name: 'admin-slash',
+  apply: 'serve',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const [path, query] = req.url.split('?')
+      if (path !== '/admin-mhs') return next()
+      res.statusCode = 301
+      res.setHeader('Location', `/admin-mhs/${query ? `?${query}` : ''}`)
+      res.end()
+    })
+  },
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), devTitle],
+  plugins: [react(), devTitle, adminSlash],
   // Relative asset paths so the build works on GitHub Pages under
   // either https://<user>.github.io/ or https://<user>.github.io/<repo>/
   base: './',
