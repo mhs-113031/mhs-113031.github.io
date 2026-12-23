@@ -16,6 +16,7 @@ export const SCHOOL = {
   phone: '',
   // Admin contact: shown in the footer, the "not found" message and the admin sign-in page.
   contact: '+8801303094716',
+  email: 'mhs113031@gmail.com',
   facebook: 'https://www.facebook.com/mhs113031/',
 }
 

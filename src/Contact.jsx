@@ -10,16 +10,17 @@ const fbHandle = (url) => url.replace(/^https?:\/\/(www\.)?facebook\.com\//, '')
 
 export default function Contact() {
   const { t, pick, num } = useT()
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState(null) // 'phone' | 'email' | null
   const phone = SCHOOL.contact
+  const email = SCHOOL.email
   // Map search for the school (no API key needed).
   const mapQuery = encodeURIComponent(`${SCHOOL.name.en}, ${SCHOOL.address?.en || ''}, Bangladesh`)
 
-  const copy = async () => {
+  const copy = async (what, text) => {
     try {
-      await navigator.clipboard.writeText(phone)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
+      await navigator.clipboard.writeText(text)
+      setCopied(what)
+      setTimeout(() => setCopied((c) => (c === what ? null : c)), 1800)
     } catch { /* clipboard blocked */ }
   }
 
@@ -48,7 +49,18 @@ export default function Contact() {
             <b className="c-big">{num(formatPhone(phone))}</b>
             <div className="c-btns">
               <a className="btn btn-green" href={`tel:${phone}`}>{t('callNow')}</a>
-              <button type="button" className="secondary" onClick={copy}>{copied ? `✓ ${t('numberCopied')}` : t('copyNumber')}</button>
+              <button type="button" className="secondary" onClick={() => copy('phone', phone)}>{copied === 'phone' ? `✓ ${t('numberCopied')}` : t('copyNumber')}</button>
+            </div>
+          </div>
+        )}
+        {email && (
+          <div className="c-card c-email">
+            <span className="c-icon" aria-hidden>✉️</span>
+            <small>{t('email')}</small>
+            <b className="c-big c-mail">{email.split('@')[0]}@<wbr />{email.split('@').slice(1).join('@')}</b>
+            <div className="c-btns">
+              <a className="btn btn-green" href={`mailto:${email}`}>{t('sendEmail')}</a>
+              <button type="button" className="secondary" onClick={() => copy('email', email)}>{copied === 'email' ? `✓ ${t('emailCopied')}` : t('copyEmail')}</button>
             </div>
           </div>
         )}
@@ -56,7 +68,7 @@ export default function Contact() {
           <a className="c-card c-fb" href={SCHOOL.facebook} target="_blank" rel="noopener noreferrer">
             <span className="c-icon" aria-hidden><FbIcon /></span>
             <small>{t('facebook')}</small>
-            <b className="c-big">facebook.com/{fbHandle(SCHOOL.facebook)}</b>
+            <b className="c-big c-mail">facebook.com/<wbr />{fbHandle(SCHOOL.facebook)}</b>
             <span className="c-link">{t('fbVisit')} ↗</span>
           </a>
         )}

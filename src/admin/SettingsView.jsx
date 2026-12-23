@@ -31,6 +31,7 @@ function validate(s) {
   if (!s.school.name.en.trim() && !s.school.name.bn.trim()) errs.push('School name is empty.')
   const phone = s.school.contact.replace(/[\s-]/g, '')
   if (phone && !/^\+?\d{10,15}$/.test(phone)) errs.push('Admin phone: use digits only, e.g. +8801XXXXXXXXX.')
+  if (s.school.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.school.email)) errs.push('Email: enter a valid address, e.g. school@gmail.com.')
   if (s.school.facebook && !/^https:\/\/(www\.|m\.)?facebook\.com\/.+/.test(s.school.facebook)) errs.push('Facebook: paste the full page link, e.g. https://www.facebook.com/yourpage/')
   for (const k of ['established', 'eiin', 'schoolCode', 'centreCode']) {
     if (s.school[k] && !/^\d+$/.test(s.school[k])) errs.push(`${LABELS[k]}: numbers only.`)
@@ -45,7 +46,7 @@ function validate(s) {
 const LABELS = {
   name: 'School name', tagline: 'Tagline (under the name in the header)', address: 'Address', postOffice: 'Post office',
   established: 'Established (year)', eiin: 'EIIN', schoolCode: 'School code', centreCode: 'Exam centre code',
-  contact: 'Admin phone', facebook: 'Facebook page link',
+  contact: 'Admin phone', email: 'Email', facebook: 'Facebook page link',
 }
 
 function TwoLang({ label, value, onChange, hint }) {
@@ -235,6 +236,7 @@ export default function SettingsView() {
         <div className="st-grid2">
           <Plain label={LABELS.contact} value={school.contact} onChange={(v) => setSchool('contact', v)} placeholder="+8801XXXXXXXXX" inputMode="tel"
             hint="shown on the Contact page and on “not found” messages" />
+          <Plain label={LABELS.email} value={school.email} onChange={(v) => setSchool('email', v)} placeholder="school@gmail.com" inputMode="email" />
           <Plain label={LABELS.facebook} value={school.facebook} onChange={(v) => setSchool('facebook', v)} placeholder="https://www.facebook.com/…" />
         </div>
       </section>

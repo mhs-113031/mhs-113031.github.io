@@ -4,7 +4,7 @@
 //
 // {
 //   "school":  { "name": { "en", "bn" }, "tagline": {…}, "address": {…}, "postOffice": {…},
-//                "established", "eiin", "schoolCode", "centreCode", "contact", "facebook" },
+//                "established", "eiin", "schoolCode", "centreCode", "contact", "email", "facebook" },
 //   "results": { "exam": { "publishAt": "2026-12-24T12:00:00+06:00" | null, "examTitle": "…" }, … }
 // }
 import { SCHOOL, RESULTS } from './config.js'
@@ -13,7 +13,7 @@ export const SETTINGS_PATH = 'public/settings.json'
 
 // Fields the Settings tab manages. Text fields are { en, bn }; the rest are plain strings.
 export const SCHOOL_TEXT_FIELDS = ['name', 'tagline', 'address', 'postOffice']
-export const SCHOOL_PLAIN_FIELDS = ['established', 'eiin', 'schoolCode', 'centreCode', 'contact', 'facebook']
+export const SCHOOL_PLAIN_FIELDS = ['established', 'eiin', 'schoolCode', 'centreCode', 'contact', 'email', 'facebook']
 
 const BN_MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর']
 const bnDigits = (s) => String(s).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d])

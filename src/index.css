@@ -204,6 +204,7 @@ a.stat:hover { transform: translateY(-2px); }
   border-radius: 18px; box-shadow: var(--shadow); text-decoration: none; color: var(--ink); }
 .c-card small { color: var(--muted); font-weight: 700; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
 .c-big { font-size: 1.3rem; word-break: break-word; }
+.c-mail { font-size: 1.15rem; word-break: normal; overflow-wrap: anywhere; }
 .c-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; font-size: 1.4rem; background: var(--green-soft); margin-bottom: .3rem; }
 .c-btns { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .6rem; }
 .c-btns button { padding: .7rem 1.1rem; }
@@ -313,6 +314,15 @@ input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px r
 .pending { text-align: center; padding: 2rem 1.25rem; }
 .pending-icon { font-size: 2.6rem; margin-bottom: .25rem; }
 .pending .lead { max-width: 32rem; margin: .5rem auto 1rem; }
+.pub-when { display: grid; gap: .15rem; justify-items: center; margin: .6rem auto .4rem; max-width: 34rem; }
+.pub-when span { color: var(--muted); font-weight: 600; font-size: .9rem; }
+.pub-when strong { font-size: 1.2rem; color: var(--green-dark); line-height: 1.35; }
+.pub-when small { color: var(--muted); font-size: .8rem; }
+.r-when { display: flex; gap: .35rem; align-items: baseline; font-weight: 600; font-size: .9rem; color: var(--ink); }
+.r-countdown .countdown { justify-content: flex-start; margin: .35rem 0 0; gap: .3rem; }
+.r-countdown .cd-box { min-width: 46px; padding: .3rem .25rem; border-radius: 9px; text-align: center; }
+.r-countdown .cd-num { font-size: 1.05rem; }
+.r-countdown .cd-label { font-size: .62rem; }
 .countdown { display: flex; justify-content: center; gap: .5rem; margin: 1rem 0; }
 .cd-box { background: var(--green); color: #fff; border-radius: 12px; min-width: 72px; padding: .6rem .4rem; display: grid; }
 .cd-num { font-size: 1.9rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }

@@ -3,6 +3,7 @@ import {
   useResults, findKeyColumn, findNameColumn, findStatusColumn, findMeritColumn, findClassColumn, norm, statusKind, hasMarksSheet,
 } from './useResults.js'
 import Countdown from './Countdown.jsx'
+import { formatPublishTime } from './publishTime.js'
 import { useNow } from './useNow.js'
 import { useT, formatPhone } from './i18n.js'
 import { SCHOOL } from './config.js'
@@ -20,14 +21,23 @@ function Badge({ value }) {
 }
 
 function Pending({ config, now, checking }) {
-  const { t, pick } = useT()
+  const { t, pick, lang } = useT()
   const target = config.publishAt && new Date(config.publishAt).getTime()
   const before = target && now < target
   return (
     <section className="card pending">
       <div className="pending-icon" aria-hidden>{before ? '⏳' : '🔄'}</div>
       <h2>{pick(config.title)}</h2>
-      <p className="lead">{pick(config.pendingText)}</p>
+      {/* The exact time comes from the schedule; the fixed text is only for results without a time. */}
+      {target
+        ? (
+          <p className="pub-when">
+            <span>{t(before ? 'publishesOn' : 'scheduledFor')}</span>
+            <strong>{formatPublishTime(config.publishAt, lang)}</strong>
+            <small>{t('bdTime')}</small>
+          </p>
+        )
+        : <p className="lead">{pick(config.pendingText)}</p>}
       {before && <Countdown target={config.publishAt} now={now} />}
       {target && !before && (
         <p className="checking" aria-live="polite">

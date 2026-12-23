@@ -3,28 +3,31 @@ import { useResults } from './useResults.js'
 import { usePeople } from './usePeople.js'
 import { useNow } from './useNow.js'
 import Countdown from './Countdown.jsx'
+import { formatPublishTime } from './publishTime.js'
 import { useT } from './i18n.js'
 
 const FbIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.23 2.68.23v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>
 )
 
-function ResultTile({ r }) {
-  const { t, pick, locale } = useT()
+function ResultTile({ r, now }) {
+  const { t, pick, lang } = useT()
   const { status } = useResults(r.id, r.publishAt)
-  const date = r.publishAt && new Date(r.publishAt).toLocaleString(locale, {
-    timeZone: 'Asia/Dhaka', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true,
-  })
   const live = status === 'ready'
+  const waiting = !live && status !== 'loading' && r.publishAt && new Date(r.publishAt).getTime() > now
   return (
     <a className={`r-tile ${live ? 'is-live' : 'is-soon'}`} href={`#${r.id}`}>
       <span className="r-icon" aria-hidden>{r.icon}</span>
       <div className="r-body">
         {live ? <span className="pill live">● {t('published')}</span>
           : status === 'loading' ? <span className="pill">…</span>
-            : <span className="pill soon">{date ? t('comingOn', { date }) : t('comingSoon')}</span>}
+            : <span className="pill soon">{t('comingSoon')}</span>}
         <h3>{pick(r.label)}</h3>
         <p className="muted">{pick(r.description)}</p>
+        {!live && r.publishAt && (
+          <p className="r-when">🕛 <span>{formatPublishTime(r.publishAt, lang)}</span></p>
+        )}
+        {waiting && <div className="r-countdown"><Countdown target={r.publishAt} now={now} /></div>}
       </div>
       <span className="r-cta">{live ? t('checkNow') : t('viewDetails')}</span>
     </a>
@@ -109,7 +112,7 @@ export default function Home({ results, notices = [], formatDate }) {
           <p className="muted">{t('resultsIntro')}</p>
         </div>
         <div className="r-tiles">
-          {results ? results.map((r) => <ResultTile key={r.id} r={r} />) : <p className="muted">…</p>}
+          {results ? results.map((r) => <ResultTile key={r.id} r={r} now={now} />) : <p className="muted">…</p>}
         </div>
       </section>
 
