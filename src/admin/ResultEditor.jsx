@@ -4,13 +4,15 @@ import Confirm from './Confirm.jsx'
 import RowMenu from './RowMenu.jsx'
 import { csvToTable, tableToCSV, nowDhaka } from '../csv.js'
 import { findKeyColumn, findStatusColumn, findClassColumn, findNameColumn, findMeritColumn, norm, statusKind } from '../useResults.js'
-import { readResult, writeResult, deleteResult, actionsUrl } from './github.js'
+import { readResult, writeResult, deleteResult, actionsUrl, resultFile, listResultFiles, classFiles } from './github.js'
 import { useNow } from '../useNow.js'
 import { TEMPLATES, guideRows, normalizeTable, checkFormat } from './resultFormat.js'
 import './resultEditor.css'
 
-// Admin editor for one result file (public/results/<id>.json):
-// overview + stats, title/subtitle, a student list (class tabs, search, pass/fail filter),
+// Admin editor for a result. Per-class results (catalog entry with `dir`) have one file per class,
+// public/results/<dir>/<class>.json: pick a class, then import, edit and publish that class alone.
+// Older results have one file, public/results/<id>.json.
+// Each file: overview + stats, a student list (search, pass/fail filter),
 // a form to add or edit one student, and publish/discard.
 
 const en = (v) => (v && typeof v === 'object' ? v.en : v)
@@ -226,8 +228,57 @@ function StudentForm({ columns, main, row, isNew, options, check, onSave, onDele
 
 /* ---------------- Result editor ---------------- */
 
+// Per-class results: class tabs above the editor of the chosen class.
 export default function ResultEditor({ config }) {
-  const id = config.id
+  const classes = config.classes || []
+  const pickKey = `mhs-admin-class-${config.id}`
+  const [cls, setClsState] = useState(() => {
+    try { const c = sessionStorage.getItem(pickKey); if (classes.includes(c)) return c } catch { /* storage blocked */ }
+    return classes[0] || ''
+  })
+  const setCls = (c) => { setClsState(c); try { sessionStorage.setItem(pickKey, c) } catch { /* storage blocked */ } }
+  const [files, setFiles] = useState(null)
+  const [tick, setTick] = useState(0)
+  useEffect(() => {
+    if (!config.dir) return
+    let cancelled = false
+    listResultFiles().then((f) => !cancelled && setFiles(classFiles(f, config.dir))).catch(() => !cancelled && setFiles({}))
+    return () => { cancelled = true }
+  }, [config.dir, tick])
+
+  const back = <a className="re-back" href="#results"><Icon name="back" /> All results</a>
+  if (!config.dir) return <>{back}<ClassEditor config={config} path={resultFile(config)} store={config.id} /></>
+  if (!classes.length) {
+    return (
+      <section className="card">
+        {back}
+        <p className="alert warn">This result has no classes yet. <a href={`#results/edit/${config.id}`}>Edit details</a> and tick its classes.</p>
+      </section>
+    )
+  }
+  const hasDraft = (c) => { try { return !!localStorage.getItem(draftKey(`${config.id}/${c}`)) } catch { return false } }
+  return (
+    <>
+      {back}
+      <nav className="re-classes" aria-label="Class">
+        {classes.map((c) => (
+          <button key={c} type="button" className={c === cls ? 'on' : ''} aria-pressed={c === cls} onClick={() => setCls(c)}>
+            <span>{classLabel(c)}</span>
+            <small className={files?.[c] ? 'is-live' : ''}>
+              {files === null ? '…' : files[c] ? 'Published' : 'Not uploaded'}{hasDraft(c) ? ' · draft' : ''}
+            </small>
+          </button>
+        ))}
+      </nav>
+      <ClassEditor key={cls} config={config} cls={cls} path={resultFile(config, cls)} store={`${config.id}/${cls}`}
+        onPublished={() => setTick((t) => t + 1)} />
+    </>
+  )
+}
+
+// One result file: a class of a per-class result (`cls`), or an older result's single file.
+function ClassEditor({ config, cls: fileCls = '', path, store, onPublished }) {
+  const id = store
   const [remote, setRemote] = useState({ status: 'loading' }) // loading | ready | error
   const [draft, setDraft] = useState(() => loadDraft(id))
   const [editing, setEditing] = useState(null) // row index | 'new'
@@ -244,15 +295,15 @@ export default function ResultEditor({ config }) {
 
   const load = useCallback(async () => {
     setRemote({ status: 'loading' })
-    try { setRemote({ status: 'ready', file: await readResult(id) }) } catch (e) { setRemote({ status: 'error', error: e.message }) }
-  }, [id])
+    try { setRemote({ status: 'ready', file: await readResult(path) }) } catch (e) { setRemote({ status: 'error', error: e.message }) }
+  }, [path])
   useEffect(() => {
     let cancelled = false
-    readResult(id)
+    readResult(path)
       .then((f) => !cancelled && setRemote({ status: 'ready', file: f }))
       .catch((e) => !cancelled && setRemote({ status: 'error', error: e.message }))
     return () => { cancelled = true }
-  }, [id])
+  }, [path])
 
   const file = remote.file // { sha, data } | null
   const working = draft?.data ?? file?.data ?? null
@@ -339,7 +390,19 @@ export default function ResultEditor({ config }) {
     e.target.value = ''
     if (!f) return
     try {
-      const { columns: cols, rows: rs, renamed } = normalizeTable(csvToTable(await f.text()), config.kind)
+      let { columns: cols, rows: rs, renamed } = normalizeTable(csvToTable(await f.text()), config.kind)
+      if (fileCls) {
+        // This file holds one class: other classes in the CSV would end up in the wrong place.
+        const cc = findClassColumn(cols)
+        const other = cc ? [...new Set(rs.map((r) => String(r[cc] ?? '').trim()).filter((v) => v && norm(v) !== norm(fileCls)))] : []
+        if (other.length) {
+          throw new Error(`the file has students of ${other.slice(0, 4).map(classLabel).join(', ')}, but you are uploading ${classLabel(fileCls)}. `
+            + `Upload one class at a time: keep only ${classLabel(fileCls)} rows (or pick that class above).`)
+        }
+        if (!cc) cols = ['Class', ...cols]
+        const col = cc || 'Class'
+        rs = rs.map((r) => ({ ...r, [col]: fileCls }))
+      }
       update({ title: working?.title || en(config.title), subtitle: working?.subtitle || '', columns: cols, rows: rs })
       setCls(''); setQuery(''); setVerdict(''); setOnlyIssues(false)
       const ren = renamed.length ? ` Renamed columns: ${renamed.map(([a, b]) => `${a} → ${b}`).join(', ')}.` : ''
@@ -353,7 +416,7 @@ export default function ResultEditor({ config }) {
     const blob = new Blob([tableToCSV(columns, rows)], { type: 'text/csv;charset=utf-8' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = `${id}-result.csv`
+    a.download = `${config.id}${fileCls ? `-class-${fileCls}` : ''}-result.csv`
     a.click()
     URL.revokeObjectURL(a.href)
   }
@@ -371,6 +434,7 @@ export default function ResultEditor({ config }) {
 
   const checkRow = (vals) => {
     if (!norm(vals[keyCol])) return `${keyCol} is required: students find their result with it.`
+    if (fileCls && classCol && norm(vals[classCol]) !== norm(fileCls)) return `This list is ${classLabel(fileCls)}. Change the class back to ${fileCls}, or add the student in their own class.`
     const k = rowKey(vals)
     const other = rows.findIndex((r, i) => i !== editing && rowKey(r) === k)
     if (other === -1) return null
@@ -398,11 +462,12 @@ export default function ResultEditor({ config }) {
   const publish = async () => {
     setBusy(true)
     try {
-      const data = { ...working, updated: nowDhaka() }
-      const res = await writeResult(id, data, file?.sha, `Admin: publish ${id} result (${data.rows.length} rows)`)
+      const data = { ...working, ...(fileCls ? { class: fileCls } : {}), updated: nowDhaka() }
+      const res = await writeResult(path, data, file?.sha, `Admin: publish ${config.id}${fileCls ? ` class ${fileCls}` : ''} result (${data.rows.length} rows)`)
       clearDraft(id); setDraft(null)
       setRemote({ status: 'ready', file: { sha: res.sha, data } })
       setFlash({ kind: 'ok', text: 'Published. The website updates in about 1–2 minutes.', link: actionsUrl })
+      onPublished?.()
     } catch (e) {
       setFlash({ kind: 'bad', text: e.status === 409 || e.status === 422
         ? 'The result on the site was changed by someone else. Your draft is kept — reload to see their version, then publish again.'
@@ -413,8 +478,9 @@ export default function ResultEditor({ config }) {
   const unpublish = async () => {
     setBusy(true)
     try {
-      await deleteResult(id, file.sha, `Admin: remove ${id} result from site`)
+      await deleteResult(path, file.sha, `Admin: remove ${config.id}${fileCls ? ` class ${fileCls}` : ''} result from site`)
       setRemote({ status: 'ready', file: null })
+      onPublished?.()
       setFlash({ kind: 'ok', text: 'Removed from the website. It will show “will be published” again in about 1–2 minutes.', link: actionsUrl })
     } catch (e) {
       setFlash({ kind: 'bad', text: `Remove failed: ${e.message}` })
@@ -439,13 +505,12 @@ export default function ResultEditor({ config }) {
 
   return (
     <>
-      <a className="re-back" href="#results"><Icon name="back" /> All results</a>
       <section className="card re-head">
         <div className="re-head-top">
           <div className="re-head-main">
             <div className="re-title-row">
-              <h2>{(title && title.en) || en(config.title)}</h2>
-              {config.classesLabel && <span className="ri-chip">{config.classesLabel.en}</span>}
+              <h2>{(title && title.en) || en(config.title)}{fileCls && <> · {classLabel(fileCls)}</>}</h2>
+              {!fileCls && config.classesLabel && <span className="ri-chip">{config.classesLabel.en}</span>}
               {config.show === false && <span className="pill">Hidden from the website</span>}
               {file ? <span className="pill live">● Live on site</span> : <span className="pill soon">Not on site</span>}
               {dirty && <span className="pill draft">Unpublished changes</span>}
@@ -512,6 +577,8 @@ export default function ResultEditor({ config }) {
         </section>
       ) : (
         <>
+          {/* Per-class results take their title from the result list (Edit details). */}
+          {!fileCls && (
           <details className="card re-details">
             <summary>
               <span className="re-details-text">
@@ -536,6 +603,7 @@ export default function ResultEditor({ config }) {
             </div>
             <p className="muted small">Shown at the top of the result page. Leave Bangla empty to use the English text in both languages.</p>
           </details>
+          )}
 
           <section className="card re-students">
             <div className="re-tools">
@@ -652,7 +720,7 @@ export default function ResultEditor({ config }) {
 
       {editing !== null && (
         <StudentForm columns={columns} main={main} isNew={editing === 'new'} options={options} check={checkRow}
-          row={editing === 'new' ? Object.fromEntries(columns.map((c) => [c, c === classCol ? cls : ''])) : rows[editing]}
+          row={editing === 'new' ? Object.fromEntries(columns.map((c) => [c, c === classCol ? cls || fileCls : ''])) : rows[editing]}
           onSave={saveRow} onCancel={closeForm}
           onDelete={() => { setModal({ deleteRow: editing }); setEditing(null) }} />
       )}

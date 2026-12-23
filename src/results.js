@@ -12,6 +12,11 @@
 //   ]
 // }
 //
+// Each entry's students are stored one file per class under its `dir` (set once when the entry is
+// created and never changed, so editing the year or name can't move published files):
+//     public/results/<dir>/<class>.json      e.g. exam/2026/final/6.json, admission/2027/6.json
+// Entries without `dir` still use the older single file public/results/<id>.json.
+//
 // Both pages load it before they first render (after settings.json) and rebuild RESULTS in place,
 // so the rest of the code keeps reading RESULTS. Each result's data is public/results/<id>.json.
 // Without the file, the two 2026 results from config.js are used, with the publish times and
@@ -70,13 +75,24 @@ export function makeId(entry, taken = []) {
   return id
 }
 
+// The folder for a new entry's class files: exam/<year>/<exam>, admission/<year>; "-2" etc. if taken.
+export function makeDir(entry, taken = []) {
+  const base = entry.kind === 'admission'
+    ? `admission/${entry.year}`
+    : `exam/${entry.year}/${typeSlug(entry.type || entry.name?.en)}`
+  let dir = base.toLowerCase().replace(/[^a-z0-9/-]+/g, '-')
+  let n = 2
+  while (taken.includes(dir)) dir = `${base}-${n++}`
+  return dir
+}
+
 // Catalog entry -> what the pages read (label, title, menu path, card, …)
 export function buildResult(e, types = EXAM_TYPES) {
   const year = String(e.year || '')
   const y = { en: year, bn: bnNum(year) }
   const classes = (e.classes || []).map(String)
   const common = {
-    id: e.id, kind: e.kind, year, type: e.type || null, classes, show: e.show !== false,
+    id: e.id, kind: e.kind, year, type: e.type || null, classes, show: e.show !== false, dir: e.dir || null,
     publishAt: e.publishAt || null, classesLabel: classesLabel(classes),
   }
   if (e.kind === 'admission') {

@@ -10,6 +10,14 @@ import Icon from '../Icon.jsx'
 const getJson = (path) => fetch(`../${path}?t=${Date.now()}`, { cache: 'no-store' })
   .then((r) => (r.ok ? r.json() : null)).catch(() => null)
 
+// Students on the site for a result: its class files added up (or its older single file); null if none.
+async function studentCount(r) {
+  if (!r.dir) return (await getJson(`results/${r.id}.json`))?.rows?.length ?? null
+  const files = await Promise.all((r.classes || []).map((c) => getJson(`results/${r.dir}/${encodeURIComponent(c)}.json`)))
+  const found = files.filter((f) => Array.isArray(f?.rows))
+  return found.length ? found.reduce((n, f) => n + f.rows.length, 0) : null
+}
+
 // The results worth a card: the newest year's, plus any still counting down.
 function featured(now) {
   const newest = RESULTS.reduce((y, r) => Math.max(y, Number(r.year) || 0), 0)
@@ -21,13 +29,13 @@ function useSiteData(list) {
   useEffect(() => {
     let cancelled = false
     Promise.all([
-      Promise.all(list.map((r) => getJson(`results/${r.id}.json`))),
+      Promise.all(list.map(studentCount)),
       getJson('people/people.json'),
       getJson('notices.json'),
     ]).then(([results, people, notices]) => {
       if (cancelled) return
       setData({
-        results: Object.fromEntries(list.map((r, i) => [r.id, results[i]?.rows?.length ?? null])),
+        results: Object.fromEntries(list.map((r, i) => [r.id, results[i]])),
         teachers: people?.teachers?.length ?? 0,
         staff: people?.staff?.length ?? 0,
         notices: (Array.isArray(notices) ? notices : notices?.notices || []).filter((n) => n?.active !== false).length,
