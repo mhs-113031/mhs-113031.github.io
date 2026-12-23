@@ -5,6 +5,7 @@ import { csvToTable, tableToCSV, nowDhaka } from '../csv.js'
 import { findKeyColumn, findStatusColumn, findClassColumn, findNameColumn, norm, statusKind } from '../useResults.js'
 import { readResult, writeResult, deleteResult, actionsUrl } from './github.js'
 import { useNow } from '../useNow.js'
+import './resultEditor.css'
 
 // Admin editor for one result file (public/results/<id>.json):
 // overview + stats, title/subtitle, a student list (class tabs, search, pass/fail filter),
@@ -12,6 +13,8 @@ import { useNow } from '../useNow.js'
 
 const en = (v) => (v && typeof v === 'object' ? v.en : v)
 const DEFAULT_COLUMNS = ['Roll', 'Name', 'Class', 'Merit Position', 'Status']
+// Example values for the template's Status column, by kind of result
+const statusExamples = (id) => (/admission/i.test(id) ? 'Selected, Waiting or Not selected' : 'Pass or Fail')
 const draftKey = (id) => `mhs-draft-${id}`
 const loadDraft = (id) => { try { return JSON.parse(localStorage.getItem(draftKey(id))) } catch { return null } }
 const saveDraft = (id, data, baseSha) => localStorage.setItem(draftKey(id), JSON.stringify({ data, baseSha, savedAt: Date.now() }))
@@ -154,7 +157,7 @@ export default function ResultEditor({ config }) {
   const [editing, setEditing] = useState(null) // row index | 'new'
   const [query, setQuery] = useState('')
   const [cls, setCls] = useState('') // '' = all classes
-  const [verdict, setVerdict] = useState('') // '' | 'ok' | 'bad'
+  const [verdict, setVerdict] = useState('') // '' | 'ok' | 'wait' | 'bad'
   const [onlyIssues, setOnlyIssues] = useState(false)
   const [allCols, setAllCols] = useState(false)
   const [modal, setModal] = useState(null) // {publish} | 'unpublish' | 'discard' | {deleteRow}
@@ -223,8 +226,12 @@ export default function ResultEditor({ config }) {
     const list = inClass.map(([r]) => r)
     const pass = statusCol ? list.filter((r) => statusKind(r[statusCol]) === 'ok').length : 0
     const fail = statusCol ? list.filter((r) => statusKind(r[statusCol]) === 'bad').length : 0
-    return { total: list.length, pass, fail }
+    const wait = statusCol ? list.filter((r) => statusKind(r[statusCol]) === 'wait').length : 0
+    return { total: list.length, pass, fail, wait }
   }, [inClass, statusCol])
+
+  const admission = /admission/i.test(id) || (statusCol && rows.some((r) => /(select|admit|নির্বাচিত)/i.test(r[statusCol] || '')))
+  const L = admission ? { ok: 'Selected', bad: 'Not selected' } : { ok: 'Passed', bad: 'Failed' }
 
   const visible = useMemo(() => {
     const f = norm(query)
@@ -264,6 +271,16 @@ export default function ResultEditor({ config }) {
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     a.download = `${id}-result.csv`
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
+
+  // Header-only CSV for Excel; the BOM from tableToCSV keeps Bangla readable when it opens.
+  const downloadTemplate = () => {
+    const blob = new Blob([tableToCSV(DEFAULT_COLUMNS, [])], { type: 'text/csv;charset=utf-8' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `${id}-template.csv`
     a.click()
     URL.revokeObjectURL(a.href)
   }
@@ -382,10 +399,15 @@ export default function ResultEditor({ config }) {
           <div className="re-stats">
             <div className="re-stat"><small>Students{cls && ` · ${classLabel(cls)}`}</small><b>{stats.total}</b></div>
             {statusCol && <>
-              <div className="re-stat ok"><small>Passed</small><b>{stats.pass}</b></div>
-              <div className="re-stat bad"><small>Failed</small><b>{stats.fail}</b></div>
-              <div className="re-stat"><small>Pass rate</small><b>{pct(stats.pass, stats.pass + stats.fail)}%</b>
-                <span className="re-bar-meter" aria-hidden><i style={{ width: `${pct(stats.pass, stats.pass + stats.fail)}%` }} /></span></div>
+              <div className="re-stat ok"><small>{L.ok}</small><b>{stats.pass}</b></div>
+              {admission
+                ? <div className="re-stat wait"><small>Waiting list</small><b>{stats.wait}</b></div>
+                : null}
+              <div className="re-stat bad"><small>{L.bad}</small><b>{stats.fail}</b></div>
+              {!admission && (
+                <div className="re-stat"><small>Pass rate</small><b>{pct(stats.pass, stats.pass + stats.fail)}%</b>
+                  <span className="re-bar-meter" aria-hidden><i style={{ width: `${pct(stats.pass, stats.pass + stats.fail)}%` }} /></span></div>
+              )}
             </>}
             {!statusCol && classCol && <div className="re-stat"><small>Classes</small><b>{classes.length}</b></div>}
           </div>
@@ -401,16 +423,31 @@ export default function ResultEditor({ config }) {
       )}
 
       {!working ? (
-        <section className="card a-empty">
+        <section className="card a-empty re-start">
           <span className="re-empty-icon" aria-hidden><Icon name="upload" /></span>
           <h3>No result yet</h3>
-          <p className="muted">Import the Excel sheet (saved as <b>CSV UTF-8</b>) or start an empty list and add students one by one.</p>
+          <p className="muted">Upload the result as a CSV file from Excel. Three steps:</p>
+          <ol className="re-steps">
+            <li>
+              <b>Download the template</b>
+              <span>It has the columns the website needs: {DEFAULT_COLUMNS.join(', ')}.</span>
+            </li>
+            <li>
+              <b>Fill in one row per student</b>
+              <span>Status: {statusExamples(id)}. Bangla text is fine, and you can add more columns.</span>
+            </li>
+            <li>
+              <b>Save as “CSV UTF-8 (Comma delimited)” and import it</b>
+              <span>In Excel: File → Save As → choose that type. Then press Import CSV below.</span>
+            </li>
+          </ol>
           <div className="a-row">
+            <button className="secondary" onClick={downloadTemplate}><Icon name="download" /> Download template</button>
             <button onClick={() => fileRef.current?.click()}><Icon name="upload" /> Import CSV</button>
-            <button className="secondary" onClick={() => update({ title: en(config.title), subtitle: '', columns: DEFAULT_COLUMNS, rows: [] })}>
-              Start empty list
-            </button>
           </div>
+          <button className="link-btn re-start-empty" onClick={() => update({ title: en(config.title), subtitle: '', columns: DEFAULT_COLUMNS, rows: [] })}>
+            Or start an empty list and add students one by one
+          </button>
         </section>
       ) : (
         <>
@@ -468,8 +505,9 @@ export default function ResultEditor({ config }) {
                 {statusCol && (
                   <div className="re-seg re-seg-sm" role="group" aria-label="Result">
                     <button className={!verdict ? 'on' : ''} aria-pressed={!verdict} onClick={() => setVerdict('')}>All</button>
-                    <button className={verdict === 'ok' ? 'on' : ''} aria-pressed={verdict === 'ok'} onClick={() => setVerdict('ok')}>Passed <b>{stats.pass}</b></button>
-                    <button className={verdict === 'bad' ? 'on' : ''} aria-pressed={verdict === 'bad'} onClick={() => setVerdict('bad')}>Failed <b>{stats.fail}</b></button>
+                    <button className={verdict === 'ok' ? 'on' : ''} aria-pressed={verdict === 'ok'} onClick={() => setVerdict('ok')}>{L.ok} <b>{stats.pass}</b></button>
+                    {admission && <button className={verdict === 'wait' ? 'on' : ''} aria-pressed={verdict === 'wait'} onClick={() => setVerdict('wait')}>Waiting <b>{stats.wait}</b></button>}
+                    <button className={verdict === 'bad' ? 'on' : ''} aria-pressed={verdict === 'bad'} onClick={() => setVerdict('bad')}>{L.bad} <b>{stats.fail}</b></button>
                   </div>
                 )}
               </div>
