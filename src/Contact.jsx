@@ -7,13 +7,13 @@ const FbIcon = () => (
 )
 
 const fbHandle = (url) => url.replace(/^https?:\/\/(www\.)?facebook\.com\//, '').replace(/\/$/, '')
-// Map search for the school (no API key needed).
-const mapQuery = encodeURIComponent(`${SCHOOL.name.en}, ${SCHOOL.address?.en || ''}, Bangladesh`)
 
 export default function Contact() {
   const { t, pick, num } = useT()
   const [copied, setCopied] = useState(false)
   const phone = SCHOOL.contact
+  // Map search for the school (no API key needed).
+  const mapQuery = encodeURIComponent(`${SCHOOL.name.en}, ${SCHOOL.address?.en || ''}, Bangladesh`)
 
   const copy = async () => {
     try {

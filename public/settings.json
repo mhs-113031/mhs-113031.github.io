@@ -1,0 +1,35 @@
+{
+  "school": {
+    "name": {
+      "en": "Mojlishpur High School",
+      "bn": "মজলিশপুর উচ্চ বিদ্যালয়"
+    },
+    "tagline": {
+      "en": "Official Results Portal",
+      "bn": "অফিসিয়াল ফলাফল পোর্টাল"
+    },
+    "address": {
+      "en": "Mojlishpur, Kendua, Netrokona",
+      "bn": "মজলিশপুর, কেন্দুয়া, নেত্রকোণা"
+    },
+    "postOffice": {
+      "en": "Mojlishpur",
+      "bn": "মজলিশপুর"
+    },
+    "established": "1963",
+    "eiin": "113031",
+    "schoolCode": "8304",
+    "centreCode": "284",
+    "contact": "+8801303094716",
+    "facebook": "https://www.facebook.com/mhs113031/"
+  },
+  "results": {
+    "admission": {
+      "publishAt": "2026-12-24T12:00:00+06:00"
+    },
+    "exam": {
+      "publishAt": "2026-12-24T11:00:00+06:00",
+      "examTitle": "বার্ষিক পরীক্ষা-২০২৬"
+    }
+  }
+}

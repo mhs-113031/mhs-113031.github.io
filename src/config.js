@@ -1,4 +1,5 @@
-// ---- Edit this file to change the site's text. No other code changes needed. ----
+// ---- Defaults for the site's text. School details, contacts and publish times are
+// normally changed in the admin panel (Settings), which overrides these values. ----
 // Text can be a plain string, or { en: '...', bn: '...' } for both languages.
 
 export const SCHOOL = {
@@ -25,7 +26,8 @@ export const GITHUB = {
   branch: 'main',
 }
 
-// One entry per result page. `publishAt` drives the countdown and the
+// One entry per result page. `publishAt` drives the countdown (the admin panel's
+// Settings tab overrides it via public/settings.json, as it does the SCHOOL details) and the
 // automatic check at publish time. Use null if the time isn't fixed yet.
 // The page goes live when public/results/<id>.json exists.
 export const RESULTS = [

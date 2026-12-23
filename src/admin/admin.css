@@ -121,12 +121,35 @@ tr.a-dupe td { background: #fff1d6; }
 .n-list li.n-editing { background: #fffbe8; }
 .n-row-actions { display: flex; gap: .35rem; }
 
-/* Publish time card */
-.sc { display: grid; gap: .6rem; }
-.sc-head h3 { margin: 0; }
-.sc-head p { margin: .25rem 0 0; }
-.sc-form { display: grid; gap: .5rem; }
-.sc-opt { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; font-weight: 600; }
-.sc-opt input[type=radio] { width: auto; accent-color: var(--green); }
-.sc-opt input[type=datetime-local] { width: auto; padding: .5rem .7rem; font-weight: 400; }
-.sc-actions { display: flex; justify-content: flex-end; }
+
+/* Settings tab */
+.st { display: grid; gap: 1rem; }
+.st-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; position: sticky; top: .5rem; z-index: 5; }
+.st-bar h2 { margin: 0; }
+.st-bar p { margin: .2rem 0 0; }
+.st .alert { margin: 0; }
+.st .alert ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+.st-sec { display: grid; gap: .8rem; }
+.st-sec h3 { margin: 0; }
+.st-sec > p { margin: -.4rem 0 0; }
+.st-field { display: grid; gap: .3rem; }
+.st-label { font-weight: 700; font-size: .9rem; }
+.st-label small { font-weight: 400; }
+.st-field input { padding: .6rem .75rem; }
+.st-two, .st-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.st-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
+.st-publish-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: .8rem; }
+.st-publish { display: grid; gap: .5rem; padding: 1rem; border: 1px solid var(--line); border-radius: 14px; background: #fafcfb; align-content: start; }
+.st-publish-head { display: flex; gap: .7rem; align-items: flex-start; }
+.st-publish-head p { margin: .15rem 0 0; }
+.st-pub-icon { font-size: 1.5rem; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--green-soft); flex: none; }
+.st-opt { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-weight: 600; font-size: .92rem; }
+.st-opt input[type=radio] { width: auto; accent-color: var(--green); }
+.st-opt input[type=datetime-local] { width: auto; padding: .45rem .6rem; font-weight: 400; }
+.st-indent { margin-top: .3rem; }
+nav a.a-settings-tab { margin-left: auto; }
+@media (max-width: 640px) {
+  .st-two, .st-grid2 { grid-template-columns: 1fr; }
+  .st-grid4 { grid-template-columns: 1fr 1fr; }
+  nav a.a-settings-tab { margin-left: 0; }
+}

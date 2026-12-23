@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SCHOOL, RESULTS, GITHUB } from '../config.js'
 import { formatPhone } from '../i18n.js'
 import PeopleView from './PeopleView.jsx'
-import ScheduleCard from './ScheduleCard.jsx'
+import SettingsView from './SettingsView.jsx'
 import NoticesEditor from './NoticesEditor.jsx'
 import { csvToTable, tableToCSV, nowDhaka } from '../csv.js'
 import { findKeyColumn, findStatusColumn, norm, statusKind } from '../useResults.js'
@@ -136,7 +136,7 @@ function ResultEditor({ config }) {
   const [flash, setFlash] = useState(null)
   const [newCol, setNewCol] = useState('')
   const fileRef = useRef(null)
-  const [publishAt, setPublishAt] = useState(config.publishAt) // from the Publish time card
+  const publishAt = config.publishAt // set in the Settings tab (settings.js applies it)
 
   const load = useCallback(async () => {
     setRemote({ status: 'loading' })
@@ -278,6 +278,9 @@ function ResultEditor({ config }) {
           {file
             ? <p><span className="pill live">● Live on site</span> {file.data.rows?.length ?? 0} rows · updated {file.data.updated || '—'}</p>
             : <p><span className="pill soon">Not on site</span> Visitors see “will be published”.</p>}
+          <p className="muted small">🕛 {publishAt
+            ? <>Opens on the site <b>{new Date(publishAt).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', dateStyle: 'long', timeStyle: 'short' })}</b> (countdown until then)</>
+            : 'No countdown: shown as soon as it is uploaded'} · <a href="#settings">change in Settings</a></p>
           {dirty && <p><span className="pill draft">Draft</span> Unpublished changes are saved in this browser only.</p>}
           {staleDraft && <p className="alert warn">The site version changed after this draft was started. Publishing will replace it with your draft.</p>}
         </div>
@@ -286,8 +289,6 @@ function ResultEditor({ config }) {
           {file && <button className="danger-outline" onClick={() => setModal('unpublish')}>Remove from site</button>}
         </div>
       </section>
-
-      <ScheduleCard config={config} onChange={setPublishAt} />
 
       {flash && (
         <p className={`alert ${flash.kind}`} role="status">
@@ -421,7 +422,7 @@ function ResultEditor({ config }) {
 
 /* ---------------- Shell ---------------- */
 
-const TABS = [...RESULTS.map((r) => r.id), 'people', 'notices']
+const TABS = [...RESULTS.map((r) => r.id), 'people', 'notices', 'settings']
 function tabFromHash() {
   const h = window.location.hash.replace(/^#/, '')
   return TABS.includes(h) ? h : TABS[0]
@@ -485,10 +486,13 @@ export default function Admin() {
                     onClick={(e) => { e.preventDefault(); setTab('people') }}>Teachers &amp; Staff</a>
                   <a href="#notices" className={tab === 'notices' ? 'active' : ''}
                     onClick={(e) => { e.preventDefault(); setTab('notices') }}>Notices</a>
+                  <a href="#settings" className={`a-settings-tab ${tab === 'settings' ? 'active' : ''}`}
+                    onClick={(e) => { e.preventDefault(); setTab('settings') }}>⚙️ Settings</a>
                 </div>
               </nav>
               <main className="a-main">
-                {tab === 'notices' ? <NoticesEditor />
+                {tab === 'settings' ? <SettingsView />
+                  : tab === 'notices' ? <NoticesEditor />
                   : tab === 'people' ? <PeopleView />
                   : <ResultEditor key={tab} config={RESULTS.find((r) => r.id === tab)} />}
               </main>

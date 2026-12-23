@@ -4,7 +4,6 @@ import ResultPage from './ResultPage.jsx'
 import People from './People.jsx'
 import Home from './Home.jsx'
 import Contact from './Contact.jsx'
-import { useScheduledResults } from './useSchedule.js'
 import { useNotices, formatNoticeDate } from './useNotices.js'
 import { LANGS, LangContext, initialLang, makeT } from './i18n.js'
 
@@ -134,10 +133,9 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  // Results with the publish times set in the admin panel (null while loading).
-  const results = useScheduledResults()
+  // Publish times from the admin panel's Settings are already applied to RESULTS (settings.js).
+  const results = RESULTS
   const active = RESULTS.find((r) => r.id === route.tab)
-  const activeConfig = results?.find((r) => r.id === route.tab)
 
   useEffect(() => {
     if (!showMenu) return
@@ -227,9 +225,7 @@ export default function App() {
 
         <main>
           {active
-            ? (activeConfig
-              ? <ResultPage key={active.id} config={activeConfig} roll={route.roll} onRoll={setRoll} />
-              : <p className="muted loading-line">…</p>)
+            ? <ResultPage key={active.id} config={active} roll={route.roll} onRoll={setRoll} />
             : route.tab === 'contact' ? <Contact />
               : peoplePage ? <People page={route.tab} />
                 : <Home results={results} notices={notices || []} formatDate={(d) => formatNoticeDate(d, lang)} />}
