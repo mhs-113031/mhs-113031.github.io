@@ -606,3 +606,11 @@ a.tel { color: inherit; margin-top: .3rem; }
 @media (max-width: 380px) {
   nav a, nav .nav-drop { padding: .75rem .4rem; font-size: .84rem; }
 }
+
+/* Lucide icons (src/Icon.jsx) */
+.ic { flex: none; vertical-align: -0.14em; }
+.ic.ext { width: .8em; height: .8em; opacity: .8; }
+.ad-user-btn .caret, .nav-drop .caret { width: 1em; height: 1em; }
+.stat-icon, .r-icon, .ex-icon, .c-icon, .db-ico, .st-pub-icon, .pending-icon, .verdict-icon { color: var(--green); }
+.r-tile:not(.is-live) .r-icon { color: #a15c00; }
+.c-fb .c-icon { color: #fff; }

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { readJson, writeJson, NOTICES_PATH, actionsUrl } from './github.js'
 import { formatNoticeDate } from '../useNotices.js'
 import { nowDhaka } from '../csv.js'
+import Icon from '../Icon.jsx'
 
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }) // YYYY-MM-DD
 const EMPTY = { date: '', bn: '', en: '' }
@@ -135,14 +136,14 @@ export default function NoticesEditor() {
           {staleDraft && <p className="alert warn">The notices on the site changed after this draft was started. Publishing will replace them with your draft. Discard to see the current ones.</p>}
         </div>
         <div className="a-status-actions">
-          <button className="secondary" onClick={load} title="Reload from GitHub">↻ Reload</button>
-          <button onClick={startNew} disabled={!!form}>+ Add notice</button>
+          <button className="secondary" onClick={load} title="Reload from GitHub"><Icon name="refresh" /> Reload</button>
+          <button onClick={startNew} disabled={!!form}><Icon name="plus" /> Add notice</button>
         </div>
       </section>
 
       {flash && (
         <p className={`alert ${flash.kind}`} role="status">
-          {flash.text} {flash.link && <a href={flash.link} target="_blank" rel="noreferrer">Watch deploy →</a>}
+          {flash.text} {flash.link && <a href={flash.link} target="_blank" rel="noreferrer">Watch deploy <Icon name="external" /></a>}
           <button className="a-x" aria-label="Dismiss" onClick={() => setFlash(null)}>×</button>
         </p>
       )}

@@ -9,6 +9,7 @@ import { useT, formatPhone } from './i18n.js'
 import { SCHOOL } from './config.js'
 import ResultSheet from './ResultSheet.jsx'
 import { turnOffPreview } from './preview.js'
+import Icon from './Icon.jsx'
 
 const PAGE = 50
 // Wider results (e.g. per-subject marks) show only the first columns in the full list;
@@ -26,7 +27,7 @@ function Pending({ config, now, checking }) {
   const before = target && now < target
   return (
     <section className="card pending">
-      <div className="pending-icon" aria-hidden>{before ? '⏳' : '🔄'}</div>
+      <div className="pending-icon" aria-hidden><Icon name={before ? 'waiting' : 'refresh'} /></div>
       <h2>{pick(config.title)}</h2>
       {/* The exact time comes from the schedule; the fixed text is only for results without a time. */}
       {target
@@ -50,10 +51,10 @@ function Pending({ config, now, checking }) {
 }
 
 const VERDICT = {
-  ok: { icon: '🎉', heading: 'congrats' },
-  wait: { icon: '⏳', heading: 'waiting' },
-  bad: { icon: 'ℹ️', heading: 'result' },
-  neutral: { icon: '📄', heading: 'result' },
+  ok: { icon: 'trophy', heading: 'congrats' },
+  wait: { icon: 'waiting', heading: 'waiting' },
+  bad: { icon: 'info', heading: 'result' },
+  neutral: { icon: 'file', heading: 'result' },
 }
 
 // Results with many columns (per-subject marks): the first SUMMARY_COLS go in the summary,
@@ -74,7 +75,7 @@ function ResultCard({ row, columns, allColumns = columns, cols, onShare, shared,
   return (
     <article className={`verdict ${kind}`} aria-live="polite">
       <div className="verdict-head">
-        <span className="verdict-icon" aria-hidden>{v.icon}</span>
+        <span className="verdict-icon"><Icon name={v.icon} /></span>
         <div>
           <p className="verdict-title">{t(v.heading)}</p>
           {status && <p className="verdict-status">{kind === 'wait' && merit ? t('waitingPos', { n: num(merit) }) : status}</p>}
@@ -110,8 +111,8 @@ function ResultCard({ row, columns, allColumns = columns, cols, onShare, shared,
           </>
         )}
         <div className="verdict-actions no-print">
-          <button className="secondary" onClick={() => window.print()}>🖨️ {t('print')}</button>
-          {onShare && <button className="secondary" onClick={onShare}>{shared ? `✓ ${t('copied')}` : `🔗 ${t('share')}`}</button>}
+          <button className="secondary" onClick={() => window.print()}><Icon name="print" /> {t('print')}</button>
+          {onShare && <button className="secondary" onClick={onShare}>{shared ? <><Icon name="check" /> {t('copied')}</> : <><Icon name="link" /> {t('share')}</>}</button>}
         </div>
       </div>
     </article>
@@ -228,7 +229,7 @@ export default function ResultPage({ config, roll, onRoll }) {
   if (status === 'error') {
     return (
       <section className="card pending">
-        <div className="pending-icon" aria-hidden>⚠️</div>
+        <div className="pending-icon" aria-hidden><Icon name="warning" /></div>
         <h2>{title}</h2>
         <p className="lead">{t('loadError')}</p>
         <button onClick={reload}>{t('tryAgain')}</button>
@@ -273,7 +274,7 @@ export default function ResultPage({ config, roll, onRoll }) {
   // Preview mode (admin only): the public still sees the countdown.
   const banner = state.preview && (
     <div className="preview-banner no-print" role="status">
-      <span>👁️ {t('previewOn', { date: new Date(config.publishAt).toLocaleString(locale, {
+      <span><Icon name="eye" /> {t('previewOn', { date: new Date(config.publishAt).toLocaleString(locale, {
         timeZone: 'Asia/Dhaka', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true }) })}</span>
       <button className="secondary" onClick={turnOffPreview}>{t('previewOff')}</button>
     </div>
@@ -285,10 +286,10 @@ export default function ResultPage({ config, roll, onRoll }) {
       <>
         {banner}
         <div className="detail-bar no-print">
-          <button className="secondary" onClick={() => { onRoll(''); window.scrollTo({ top: 0 }) }}>← {t('backToList')}</button>
+          <button className="secondary" onClick={() => { onRoll(''); window.scrollTo({ top: 0 }) }}><Icon name="back" /> {t('backToList')}</button>
           <div className="detail-actions">
-            <button className="secondary" onClick={() => window.print()}>🖨️ {t('print')}</button>
-            <button className="secondary" onClick={share}>{shared ? `✓ ${t('copied')}` : `🔗 ${t('share')}`}</button>
+            <button className="secondary" onClick={() => window.print()}><Icon name="print" /> {t('print')}</button>
+            <button className="secondary" onClick={share}>{shared ? <><Icon name="check" /> {t('copied')}</> : <><Icon name="link" /> {t('share')}</>}</button>
           </div>
         </div>
         {matches.map((row, i) => (sheetMode
@@ -354,7 +355,7 @@ export default function ResultPage({ config, roll, onRoll }) {
               : t('notFound', { key: cols.key, roll })}</strong>
             <span>{t('notFoundHelp')}</span>
             {SCHOOL.contact && (
-              <a className="tel" href={`tel:${SCHOOL.contact}`}>📞 {t('contactHelp', { phone: num(formatPhone(SCHOOL.contact)) })}</a>
+              <a className="tel" href={`tel:${SCHOOL.contact}`}><Icon name="phone" /> {t('contactHelp', { phone: num(formatPhone(SCHOOL.contact)) })}</a>
             )}
           </div>
         )}

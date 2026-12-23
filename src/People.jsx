@@ -1,11 +1,12 @@
 import { useT } from './i18n.js'
 import { usePeople, PLACEHOLDER_PHOTO } from './usePeople.js'
+import Icon from './Icon.jsx'
 
 function UnderConstruction({ title }) {
   const { t } = useT()
   return (
     <section className="card pending">
-      <div className="pending-icon" aria-hidden>🚧</div>
+      <div className="pending-icon" aria-hidden><Icon name="construction" /></div>
       <h2>{title}</h2>
       <p className="lead">{t('underConstruction')}</p>
       <p className="muted small">{t('underConstructionNote')}</p>

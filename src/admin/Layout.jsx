@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { SCHOOL, RESULTS } from '../config.js'
 import { useAdminT } from './adminI18n.js'
+import Icon from '../Icon.jsx'
 
 // Admin shell: sidebar navigation, top bar (page title, language, account menu).
 function navGroups(t, pick) {
   return [
-    { label: t('overview'), items: [{ id: 'dashboard', icon: '📊', label: t('dashboard') }] },
+    { label: t('overview'), items: [{ id: 'dashboard', icon: 'dashboard', label: t('dashboard') }] },
     { label: t('results'), items: RESULTS.map((r) => ({ id: r.id, icon: r.icon, label: pick(r.label) })) },
     { label: t('content'), items: [
-      { id: 'people', icon: '👩‍🏫', label: t('people') },
-      { id: 'notices', icon: '📢', label: t('notices') },
+      { id: 'people', icon: 'people', label: t('people') },
+      { id: 'notices', icon: 'notices', label: t('notices') },
     ] },
-    { label: t('system'), items: [{ id: 'settings', icon: '⚙️', label: t('settings') }] },
+    { label: t('system'), items: [{ id: 'settings', icon: 'settings', label: t('settings') }] },
   ]
 }
 
@@ -43,14 +44,14 @@ function UserMenu({ login, onSignOut }) {
       <button type="button" className="ad-user-btn" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <span className="ad-avatar" aria-hidden>{(login || 'A').charAt(0).toUpperCase()}</span>
         <span className="ad-user-name">{login}</span>
-        <span className="caret" aria-hidden>▾</span>
+        <Icon name="caret" className="caret" />
       </button>
       {open && (
         <div className="ad-menu" role="menu">
           <p className="ad-menu-head"><small>{t('signedInAs')}</small><b>{login}</b></p>
-          <a role="menuitem" href="../" target="_blank" rel="noreferrer">🌐 {t('viewSite')} ↗</a>
-          <a role="menuitem" href="#settings" onClick={() => setOpen(false)}>⚙️ {t('settings')}</a>
-          <button role="menuitem" type="button" className="ad-menu-danger" onClick={onSignOut}>⎋ {t('signOut')}</button>
+          <a role="menuitem" href="../" target="_blank" rel="noreferrer"><Icon name="globe" /> {t('viewSite')} <Icon name="external" className="ext" /></a>
+          <a role="menuitem" href="#settings" onClick={() => setOpen(false)}><Icon name="settings" /> {t('settings')}</a>
+          <button role="menuitem" type="button" className="ad-menu-danger" onClick={onSignOut}><Icon name="signout" /> {t('signOut')}</button>
         </div>
       )}
     </div>
@@ -95,7 +96,7 @@ export default function Layout({ tab, onTab, login, onSignOut, lang, setLang, ch
                 <a key={i.id} href={`#${i.id}`} className={tab === i.id ? 'active' : ''} title={collapsed ? i.label : undefined}
                   aria-current={tab === i.id ? 'page' : undefined}
                   onClick={(e) => { e.preventDefault(); onTab(i.id); setMobileOpen(false) }}>
-                  <span className="ad-ico" aria-hidden>{i.icon}</span>
+                  <span className="ad-ico" aria-hidden><Icon name={i.icon} /></span>
                   <span className="ad-label">{i.label}</span>
                 </a>
               ))}
@@ -104,11 +105,11 @@ export default function Layout({ tab, onTab, login, onSignOut, lang, setLang, ch
         </nav>
         <div className="ad-side-foot">
           <a href="../" target="_blank" rel="noreferrer" title={collapsed ? t('viewSite') : undefined}>
-            <span className="ad-ico" aria-hidden>🌐</span><span className="ad-label">{t('viewSite')} ↗</span>
+            <span className="ad-ico" aria-hidden><Icon name="globe" /></span><span className="ad-label">{t('viewSite')} <Icon name="external" className="ext" /></span>
           </a>
           <button type="button" className="ad-collapse" onClick={toggleCollapse} aria-label={collapsed ? t('expand') : t('collapse')}
             title={collapsed ? t('expand') : t('collapse')}>
-            <span className="ad-ico" aria-hidden>{collapsed ? '»' : '«'}</span><span className="ad-label">{t('collapse')}</span>
+            <span className="ad-ico" aria-hidden><Icon name={collapsed ? 'expand' : 'collapse'} /></span><span className="ad-label">{t('collapse')}</span>
           </button>
         </div>
       </aside>

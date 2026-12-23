@@ -34,7 +34,7 @@ export const GITHUB = {
 export const RESULTS = [
   {
     id: 'admission',
-    icon: '🎓',
+    icon: 'admission',
     label: { en: 'Admission Result', bn: 'ভর্তির ফলাফল' },
     navLabel: { en: 'Admission', bn: 'ভর্তি' }, // shorter menu text on phones
     title: { en: 'Admission Result', bn: 'ভর্তি পরীক্ষার ফলাফল' },
@@ -50,7 +50,7 @@ export const RESULTS = [
   },
   {
     id: 'exam',
-    icon: '📝',
+    icon: 'exam',
     label: { en: 'Exam Result', bn: 'পরীক্ষার ফলাফল' },
     navLabel: { en: 'Exam', bn: 'পরীক্ষা' },
     title: { en: 'Final Exam Result', bn: 'বার্ষিক পরীক্ষার ফলাফল' },
@@ -119,9 +119,9 @@ export const PASS_MARKS = { 6: JUNIOR_PASS, 7: JUNIOR_PASS, 8: JUNIOR_PASS, 9: C
 // ---- People pages (menu: People ▾ → Students / Teachers / Staff) ----
 // Routes: #students (under construction), #teachers, #staff
 export const PEOPLE = [
-  { id: 'students', icon: '🎓' },
-  { id: 'teachers', icon: '👩‍🏫' },
-  { id: 'staff', icon: '🧑‍💼' },
+  { id: 'students', icon: 'students' },
+  { id: 'teachers', icon: 'teachers' },
+  { id: 'staff', icon: 'staff' },
 ]
 
 // The Teachers & Staff lists live in public/people/people.json and are edited in the

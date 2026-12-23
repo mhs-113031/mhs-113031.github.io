@@ -6,6 +6,7 @@ import Home from './Home.jsx'
 import Contact from './Contact.jsx'
 import { useNotices, formatNoticeDate } from './useNotices.js'
 import { LANGS, LangContext, initialLang, makeT } from './i18n.js'
+import Icon from './Icon.jsx'
 
 const YEAR = new Date().getFullYear()
 
@@ -58,13 +59,13 @@ function NavDropdown({ label, items, current }) {
     <>
       <button type="button" ref={btnRef} className={`nav-drop ${active ? 'active' : ''}`}
         aria-haspopup="true" aria-expanded={open} onClick={toggle}>
-        {label} <span className="caret" aria-hidden>▾</span>
+        {label} <Icon name="caret" className="caret" />
       </button>
       {open && (
         <div className="nav-menu" ref={menuRef} style={{ top: pos.top, left: pos.left }}>
           {items.map((i) => (
             <a key={i.id} href={i.href} className={current === i.id ? 'active' : ''} onClick={close}>
-              <span aria-hidden>{i.icon}</span> {i.label}
+              <Icon name={i.icon} /> {i.label}
             </a>
           ))}
         </div>
@@ -202,7 +203,7 @@ export default function App() {
                   <div className="burger-group">{t('people')}</div>
                   {people.map((l) => (
                     <a key={l.id} href={l.href} className={`sub ${route.tab === l.id ? 'active' : ''}`}
-                      onClick={() => setMenuOpen(false)}><span aria-hidden>{l.icon}</span> {l.label}</a>
+                      onClick={() => setMenuOpen(false)}><Icon name={l.icon} /> {l.label}</a>
                   ))}
                   <a href={contact.href} className={`sep ${route.tab === contact.id ? 'active' : ''}`}
                     onClick={() => setMenuOpen(false)}>{contact.label}</a>

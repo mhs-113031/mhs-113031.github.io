@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { RESULTS } from '../config.js'
 import { readJson, writeJson, actionsUrl } from './github.js'
 import { SETTINGS_PATH, defaultSettings, applySettings } from '../settings.js'
+import Icon from '../Icon.jsx'
 
 // One place for the site's settings: result publish times, school details and contacts.
 // Saved to public/settings.json; the site reads it on every visit.
@@ -77,7 +78,7 @@ function PublishTime({ result, value, onChange, now }) {
   return (
     <div className="st-publish">
       <div className="st-publish-head">
-        <span className="st-pub-icon" aria-hidden>{result.icon}</span>
+        <span className="st-pub-icon" aria-hidden><Icon name={result.icon} /></span>
         <div>
           <b>{en(result.label)}</b>
           <p className="muted small">
@@ -199,16 +200,16 @@ export default function SettingsView() {
             {!remote.exists && ' (Not saved yet: showing the built-in defaults.)'}</p>
         </div>
         <div className="a-status-actions">
-          <button className="secondary" onClick={() => (!dirty || window.confirm('Discard your unsaved changes?')) && load()}>↻ Reload</button>
+          <button className="secondary" onClick={() => (!dirty || window.confirm('Discard your unsaved changes?')) && load()}><Icon name="refresh" /> Reload</button>
           <button onClick={save} disabled={!dirty || busy || errors.length > 0}>{busy ? 'Saving…' : dirty ? 'Save settings' : 'Saved'}</button>
         </div>
       </section>
       {dirty && errors.length === 0 && !busy && <p className="alert warn">You have unsaved changes. Press <b>Save settings</b> to publish them.</p>}
       {errors.length > 0 && <div className="alert bad"><b>Please fix:</b><ul>{errors.map((e) => <li key={e}>{e}</li>)}</ul></div>}
-      {flash && <p className={`alert ${flash.kind}`}>{flash.text} {flash.kind === 'ok' && <a href={actionsUrl} target="_blank" rel="noreferrer">See progress ↗</a>}</p>}
+      {flash && <p className={`alert ${flash.kind}`}>{flash.text} {flash.kind === 'ok' && <a href={actionsUrl} target="_blank" rel="noreferrer">See progress <Icon name="external" /></a>}</p>}
 
       <section className="card st-sec">
-        <h3>🕛 Result publish times</h3>
+        <h3><Icon name="clock" /> Result publish times</h3>
         <p className="muted small">Until this time visitors see a countdown, even if the result is already uploaded; then it appears by itself. The result card’s “ফল প্রকাশের তারিখ” uses this date.</p>
         <div className="st-publish-list">
           {RESULTS.map((r) => (
@@ -218,7 +219,7 @@ export default function SettingsView() {
       </section>
 
       <section className="card st-sec">
-        <h3>🏫 School</h3>
+        <h3><Icon name="school" /> School</h3>
         <TwoLang label={LABELS.name} value={school.name} onChange={(v) => setSchool('name', v)} />
         <TwoLang label={LABELS.tagline} value={school.tagline} onChange={(v) => setSchool('tagline', v)} />
         <TwoLang label={LABELS.address} value={school.address} onChange={(v) => setSchool('address', v)} />
@@ -232,7 +233,7 @@ export default function SettingsView() {
       </section>
 
       <section className="card st-sec">
-        <h3>📞 Contact</h3>
+        <h3><Icon name="phone" /> Contact</h3>
         <div className="st-grid2">
           <Plain label={LABELS.contact} value={school.contact} onChange={(v) => setSchool('contact', v)} placeholder="+8801XXXXXXXXX" inputMode="tel"
             hint="shown on the Contact page and on “not found” messages" />

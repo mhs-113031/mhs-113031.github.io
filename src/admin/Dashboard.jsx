@@ -3,6 +3,7 @@ import { RESULTS } from '../config.js'
 import { api } from './peopleApi.js'
 import { actionsUrl } from './github.js'
 import { useAdminT } from './adminI18n.js'
+import Icon from '../Icon.jsx'
 
 // Overview of what is on the website now, quick actions, and recent changes.
 
@@ -75,7 +76,7 @@ export default function Dashboard({ login, onTab }) {
     <div className="db">
       <section className="db-hello">
         <div>
-          <h2>{t('welcome')}, {login} 👋</h2>
+          <h2>{t('welcome')}, {login}</h2>
           <p>{t('welcomeSub')}</p>
         </div>
         {deploy && (
@@ -91,7 +92,7 @@ export default function Dashboard({ login, onTab }) {
           const open = !r.publishAt || new Date(r.publishAt).getTime() <= now
           return (
             <a key={r.id} className="db-card" href={`#${r.id}`} onClick={go(r.id)}>
-              <span className="db-ico" aria-hidden>{r.icon}</span>
+              <span className="db-ico" aria-hidden><Icon name={r.icon} /></span>
               <small>{pick(r.label)}</small>
               {site == null ? <b className="db-big">…</b>
                 : rows == null ? <b className="db-big muted-big">{t('notUploaded')}</b>
@@ -103,13 +104,13 @@ export default function Dashboard({ login, onTab }) {
           )
         })}
         <a className="db-card" href="#people" onClick={go('people')}>
-          <span className="db-ico" aria-hidden>👩‍🏫</span>
+          <span className="db-ico" aria-hidden><Icon name="teachers" /></span>
           <small>{t('people')}</small>
           <b className="db-big">{site ? `${num(site.teachers)} + ${num(site.staff)}` : '…'}</b>
           <span className="db-tag">{t('teachers')} + {t('staff')}</span>
         </a>
         <a className="db-card" href="#notices" onClick={go('notices')}>
-          <span className="db-ico" aria-hidden>📢</span>
+          <span className="db-ico" aria-hidden><Icon name="notices" /></span>
           <small>{t('notices')}</small>
           <b className="db-big">{site ? num(site.notices) : '…'}</b>
           <span className="db-tag">{t('activeNotices')}</span>
@@ -119,11 +120,11 @@ export default function Dashboard({ login, onTab }) {
       <div className="db-split">
         <section className="card db-actions">
           <h3>{t('quickActions')}</h3>
-          <a href={`#${RESULTS[0].id}`} onClick={go(RESULTS[0].id)}><span aria-hidden>⬆️</span>{t('qaUpload')}</a>
-          <a href="#settings" onClick={go('settings')}><span aria-hidden>🕛</span>{t('qaPublishTime')}</a>
-          <a href="#people" onClick={go('people')}><span aria-hidden>➕</span>{t('qaPerson')}</a>
-          <a href="#notices" onClick={go('notices')}><span aria-hidden>📝</span>{t('qaNotice')}</a>
-          <a href="../" target="_blank" rel="noreferrer"><span aria-hidden>🌐</span>{t('qaSite')} ↗</a>
+          <a href={`#${RESULTS[0].id}`} onClick={go(RESULTS[0].id)}><Icon name="upload" />{t('qaUpload')}</a>
+          <a href="#settings" onClick={go('settings')}><Icon name="clock" />{t('qaPublishTime')}</a>
+          <a href="#people" onClick={go('people')}><Icon name="plus" />{t('qaPerson')}</a>
+          <a href="#notices" onClick={go('notices')}><Icon name="notices" />{t('qaNotice')}</a>
+          <a href="../" target="_blank" rel="noreferrer"><Icon name="globe" />{t('qaSite')} <Icon name="external" className="ext" /></a>
         </section>
 
         <section className="card db-recent">

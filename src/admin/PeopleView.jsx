@@ -3,6 +3,7 @@ import { readPeople, writePeople, uploadPhoto, deletePhoto, resizePhoto } from '
 import { PLACEHOLDER_PHOTO } from '../usePeople.js'
 import { actionsUrl } from './github.js'
 import PrivateDetails from './PrivateDetails.jsx'
+import Icon from '../Icon.jsx'
 
 // Teachers & Staff editor: add, edit, reorder and remove people, with photos.
 // Saves public/people/people.json (and photos in public/people/photos/) to GitHub.
@@ -95,7 +96,7 @@ function PersonForm({ initial, group, onSave, onCancel }) {
             <img src={preview} alt="" width="160" height="160" />
             <label className="a-file">
               <input type="file" accept="image/*" onChange={pickPhoto} />
-              <span className="button-like small">{photoBusy ? 'Preparing…' : p.photo || p.newPhoto ? 'Change photo' : '📷 Add photo'}</span>
+              <span className="button-like small">{photoBusy ? 'Preparing…' : p.photo || p.newPhoto ? 'Change photo' : <><Icon name="camera" /> Add photo</>}</span>
             </label>
             {(p.photo || p.newPhoto) && (
               <button type="button" className="link-btn" onClick={() => setP((o) => ({ ...o, newPhoto: null, photo: '', removePhoto: true }))}>Remove photo</button>
@@ -135,7 +136,7 @@ function PersonForm({ initial, group, onSave, onCancel }) {
             </div>
           </div>
         </div>
-        <p className="muted tiny">🔒 This list is public. Phone numbers and birth dates stay in the private file below.</p>
+        <p className="muted tiny"><Icon name="lock" /> This list is public. Phone numbers and birth dates stay in the private file below.</p>
         {err && <p className="a-error">{err}</p>}
         <div className="a-modal-actions">
           <button type="button" className="secondary" onClick={onCancel}>Cancel</button>
@@ -279,7 +280,7 @@ export default function PeopleView() {
             </p>
           </div>
           <div className="a-status-actions">
-            <button className="secondary" onClick={() => setEditing({ group, index: -1 })}>+ Add person</button>
+            <button className="secondary" onClick={() => setEditing({ group, index: -1 })}><Icon name="plus" /> Add person</button>
             <button onClick={publish} disabled={!dirty || !!busy}>{busy || (dirty ? 'Save to site' : 'Saved')}</button>
           </div>
         </div>
@@ -289,7 +290,7 @@ export default function PeopleView() {
         )}
         {flash && (
           <p className={`alert ${flash.kind === 'ok' ? 'ok' : 'bad'}`}>
-            {flash.text} {flash.kind === 'ok' && <a href={actionsUrl} target="_blank" rel="noreferrer">See progress ↗</a>}
+            {flash.text} {flash.kind === 'ok' && <a href={actionsUrl} target="_blank" rel="noreferrer">See progress <Icon name="external" /></a>}
             {flash.kind === 'bad' && <> <button className="link-btn" onClick={load}>Reload from site</button></>}
           </p>
         )}
@@ -301,7 +302,7 @@ export default function PeopleView() {
           ))}
         </div>
         {list.length === 0 ? (
-          <p className="muted">No one here yet. Press <b>+ Add person</b>.</p>
+          <p className="muted">No one here yet. Press <b>Add person</b>.</p>
         ) : (
           <ul className="pe-list">
             {list.map((p, i) => (
@@ -313,8 +314,8 @@ export default function PeopleView() {
                   {(p.newPhoto || p.removePhoto) && <span className="pe-tag">photo not saved yet</span>}
                 </div>
                 <div className="pe-actions">
-                  <button className="secondary icon" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up">↑</button>
-                  <button className="secondary icon" onClick={() => move(i, 1)} disabled={i === list.length - 1} aria-label="Move down">↓</button>
+                  <button className="secondary icon" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up"><Icon name="up" /></button>
+                  <button className="secondary icon" onClick={() => move(i, 1)} disabled={i === list.length - 1} aria-label="Move down"><Icon name="down" /></button>
                   <button className="secondary" onClick={() => setEditing({ group, index: i })}>Edit</button>
                   <button className="danger-outline" onClick={() => remove(i)}>Remove</button>
                 </div>

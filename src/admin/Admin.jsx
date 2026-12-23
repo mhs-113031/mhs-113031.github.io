@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Icon from '../Icon.jsx'
 import { SCHOOL, RESULTS, GITHUB } from '../config.js'
 import { formatPhone } from '../i18n.js'
 import PeopleView from './PeopleView.jsx'
@@ -281,21 +282,21 @@ function ResultEditor({ config }) {
           {file
             ? <p><span className="pill live">● Live on site</span> {file.data.rows?.length ?? 0} rows · updated {file.data.updated || '—'}</p>
             : <p><span className="pill soon">Not on site</span> Visitors see “will be published”.</p>}
-          <p className="muted small">🕛 {publishAt
+          <p className="muted small"><Icon name="clock" /> {publishAt
             ? <>Opens on the site <b>{new Date(publishAt).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', dateStyle: 'long', timeStyle: 'short' })}</b> (countdown until then)</>
             : 'No countdown: shown as soon as it is uploaded'} · <a href="#settings">change in Settings</a></p>
           {dirty && <p><span className="pill draft">Draft</span> Unpublished changes are saved in this browser only.</p>}
           {staleDraft && <p className="alert warn">The site version changed after this draft was started. Publishing will replace it with your draft.</p>}
         </div>
         <div className="a-status-actions">
-          <button className="secondary" onClick={load} title="Reload from GitHub">↻ Reload</button>
+          <button className="secondary" onClick={load} title="Reload from GitHub"><Icon name="refresh" /> Reload</button>
           {file && <button className="danger-outline" onClick={() => setModal('unpublish')}>Remove from site</button>}
         </div>
       </section>
 
       {flash && (
         <p className={`alert ${flash.kind}`} role="status">
-          {flash.text} {flash.link && <a href={flash.link} target="_blank" rel="noreferrer">Watch deploy →</a>}
+          {flash.text} {flash.link && <a href={flash.link} target="_blank" rel="noreferrer">Watch deploy <Icon name="external" /></a>}
           <button className="a-x" aria-label="Dismiss" onClick={() => setFlash(null)}>×</button>
         </p>
       )}
@@ -305,7 +306,7 @@ function ResultEditor({ config }) {
           <h3>No result yet</h3>
           <p className="muted">Import the Excel sheet (saved as <b>CSV UTF-8</b>) or start an empty list.</p>
           <div className="a-row">
-            <button onClick={() => fileRef.current?.click()}>⬆ Import CSV</button>
+            <button onClick={() => fileRef.current?.click()}><Icon name="upload" /> Import CSV</button>
             <button className="secondary" onClick={() => update({ title: en(config.title), subtitle: '', columns: DEFAULT_COLUMNS, rows: [] })}>
               Start empty list
             </button>
@@ -325,9 +326,9 @@ function ResultEditor({ config }) {
           <div className="a-toolbar">
             <input type="search" className="a-filter" placeholder="Search rows…" value={filter} onChange={(e) => setFilter(e.target.value)} />
             <div className="a-row">
-              <button onClick={() => { setEditing('new'); setFilter('') }} disabled={editing !== null}>+ Add row</button>
-              <button className="secondary" onClick={() => fileRef.current?.click()}>⬆ Import CSV</button>
-              <button className="secondary" onClick={exportCSV}>⬇ Export CSV</button>
+              <button onClick={() => { setEditing('new'); setFilter('') }} disabled={editing !== null}><Icon name="plus" /> Add row</button>
+              <button className="secondary" onClick={() => fileRef.current?.click()}><Icon name="upload" /> Import CSV</button>
+              <button className="secondary" onClick={exportCSV}><Icon name="download" /> Export CSV</button>
             </div>
           </div>
 
@@ -377,7 +378,7 @@ function ResultEditor({ config }) {
 
           <form className="a-row a-addcol" onSubmit={addColumn}>
             <input value={newCol} onChange={(e) => setNewCol(e.target.value)} placeholder="New column name" />
-            <button className="secondary" type="submit" disabled={!newCol.trim() || columns.includes(newCol.trim())}>+ Add column</button>
+            <button className="secondary" type="submit" disabled={!newCol.trim() || columns.includes(newCol.trim())}><Icon name="plus" /> Add column</button>
           </form>
         </section>
       )}
@@ -399,7 +400,7 @@ function ResultEditor({ config }) {
           confirmWord={modal.early ? 'PUBLISH' : null}>
           <p>{working.rows.length} rows will be visible to everyone at <b>{location.origin}/</b> within about 1–2 minutes.</p>
           {modal.early && (
-            <p className="alert warn">⚠️ The announced publish time is <b>{new Date(publishAt).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', dateStyle: 'long', timeStyle: 'short' })}</b>. Publishing now makes the result public early.</p>
+            <p className="alert warn"><Icon name="warning" /> The announced publish time is <b>{new Date(publishAt).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', dateStyle: 'long', timeStyle: 'short' })}</b>. Publishing now makes the result public early.</p>
           )}
         </Confirm>
       )}

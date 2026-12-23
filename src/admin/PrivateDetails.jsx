@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import Icon from '../Icon.jsx'
 
 // Teachers & Staff with private details (mobile, date of birth).
 // These details are NOT in the repo or on the site: the admin opens the private
@@ -42,7 +43,7 @@ export default function PrivateDetails() {
   const fileInput = (
     <label className="a-file">
       <input type="file" accept=".json,application/json" onChange={open} />
-      <span className="button-like">{file ? 'Open another file…' : '📂 Open staff file…'}</span>
+      <span className="button-like">{file ? 'Open another file…' : <><Icon name="folder" /> Open staff file…</>}</span>
     </label>
   )
 
@@ -67,7 +68,7 @@ export default function PrivateDetails() {
       <div className="a-status">
         <div>
           <h2 style={{ margin: 0 }}>Teachers &amp; Staff</h2>
-          <p className="muted small">🔒 Private: {file.fileName} · {file.rows.length} people · not shown on the public site</p>
+          <p className="muted small"><Icon name="lock" /> Private: {file.fileName} · {file.rows.length} people · not shown on the public site</p>
         </div>
         <div className="a-status-actions">
           {fileInput}
