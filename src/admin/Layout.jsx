@@ -1,0 +1,135 @@
+import { useEffect, useRef, useState } from 'react'
+import { SCHOOL, RESULTS } from '../config.js'
+import { useAdminT } from './adminI18n.js'
+
+// Admin shell: sidebar navigation, top bar (page title, language, account menu).
+function navGroups(t, pick) {
+  return [
+    { label: t('overview'), items: [{ id: 'dashboard', icon: '📊', label: t('dashboard') }] },
+    { label: t('results'), items: RESULTS.map((r) => ({ id: r.id, icon: r.icon, label: pick(r.label) })) },
+    { label: t('content'), items: [
+      { id: 'people', icon: '👩‍🏫', label: t('people') },
+      { id: 'notices', icon: '📢', label: t('notices') },
+    ] },
+    { label: t('system'), items: [{ id: 'settings', icon: '⚙️', label: t('settings') }] },
+  ]
+}
+
+function LangSwitch({ lang, setLang }) {
+  return (
+    <div className="ad-lang" role="group" aria-label="Language / ভাষা">
+      {[['en', 'EN'], ['bn', 'বাংলা']].map(([code, label]) => (
+        <button key={code} type="button" lang={code} aria-pressed={lang === code} className={lang === code ? 'on' : ''}
+          onClick={() => setLang(code)}>{label}</button>
+      ))}
+    </div>
+  )
+}
+
+function UserMenu({ login, onSignOut }) {
+  const { t } = useAdminT()
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (e) => { if (!ref.current?.contains(e.target)) setOpen(false) }
+    const key = (e) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', key)
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', key) }
+  }, [open])
+  return (
+    <div className="ad-user" ref={ref}>
+      <button type="button" className="ad-user-btn" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span className="ad-avatar" aria-hidden>{(login || 'A').charAt(0).toUpperCase()}</span>
+        <span className="ad-user-name">{login}</span>
+        <span className="caret" aria-hidden>▾</span>
+      </button>
+      {open && (
+        <div className="ad-menu" role="menu">
+          <p className="ad-menu-head"><small>{t('signedInAs')}</small><b>{login}</b></p>
+          <a role="menuitem" href="../" target="_blank" rel="noreferrer">🌐 {t('viewSite')} ↗</a>
+          <a role="menuitem" href="#settings" onClick={() => setOpen(false)}>⚙️ {t('settings')}</a>
+          <button role="menuitem" type="button" className="ad-menu-danger" onClick={onSignOut}>⎋ {t('signOut')}</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function Layout({ tab, onTab, login, onSignOut, lang, setLang, children }) {
+  const { t, pick } = useAdminT()
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem('mhs-admin-sidebar') === 'small' } catch { return false }
+  })
+  const groups = navGroups(t, pick)
+  const current = groups.flatMap((g) => g.items.map((i) => ({ ...i, group: g.label }))).find((i) => i.id === tab)
+
+  const toggleCollapse = () => setCollapsed((c) => {
+    try { localStorage.setItem('mhs-admin-sidebar', c ? 'wide' : 'small') } catch { /* ignore */ }
+    return !c
+  })
+  useEffect(() => {
+    if (!mobileOpen) return
+    const key = (e) => { if (e.key === 'Escape') setMobileOpen(false) }
+    document.addEventListener('keydown', key)
+    return () => document.removeEventListener('keydown', key)
+  }, [mobileOpen])
+
+  return (
+    <div className={`ad ${collapsed ? 'ad-small' : ''} ${mobileOpen ? 'ad-mobile-open' : ''}`}>
+      <aside className="ad-side" aria-label={t('menu')}>
+        <a className="ad-brand" href="#dashboard" onClick={(e) => { e.preventDefault(); onTab('dashboard'); setMobileOpen(false) }}>
+          <img src="../logo-192.png" alt="" width="40" height="40" />
+          <span className="ad-brand-text">
+            <b lang={lang}>{pick(SCHOOL.name)}</b>
+            <small>{t('adminPanel')}</small>
+          </span>
+        </a>
+        <nav className="ad-nav">
+          {groups.map((g) => (
+            <div key={g.label} className="ad-group">
+              <p className="ad-group-label">{g.label}</p>
+              {g.items.map((i) => (
+                <a key={i.id} href={`#${i.id}`} className={tab === i.id ? 'active' : ''} title={collapsed ? i.label : undefined}
+                  aria-current={tab === i.id ? 'page' : undefined}
+                  onClick={(e) => { e.preventDefault(); onTab(i.id); setMobileOpen(false) }}>
+                  <span className="ad-ico" aria-hidden>{i.icon}</span>
+                  <span className="ad-label">{i.label}</span>
+                </a>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="ad-side-foot">
+          <a href="../" target="_blank" rel="noreferrer" title={collapsed ? t('viewSite') : undefined}>
+            <span className="ad-ico" aria-hidden>🌐</span><span className="ad-label">{t('viewSite')} ↗</span>
+          </a>
+          <button type="button" className="ad-collapse" onClick={toggleCollapse} aria-label={collapsed ? t('expand') : t('collapse')}
+            title={collapsed ? t('expand') : t('collapse')}>
+            <span className="ad-ico" aria-hidden>{collapsed ? '»' : '«'}</span><span className="ad-label">{t('collapse')}</span>
+          </button>
+        </div>
+      </aside>
+      <div className="ad-scrim" onClick={() => setMobileOpen(false)} aria-hidden />
+
+      <div className="ad-body">
+        <header className="ad-top">
+          <button type="button" className="ad-burger" aria-label={t('menu')} aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>
+            <span /><span /><span />
+          </button>
+          <div className="ad-title">
+            {current && current.id !== 'dashboard' && <small>{current.group}</small>}
+            <h1>{current ? current.label : t('dashboard')}</h1>
+          </div>
+          <div className="ad-tools">
+            <LangSwitch lang={lang} setLang={setLang} />
+            <UserMenu login={login} onSignOut={onSignOut} />
+          </div>
+        </header>
+        <main className="ad-main" lang={tab === 'dashboard' ? lang : 'en'}>{children}</main>
+      </div>
+    </div>
+  )
+}

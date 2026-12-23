@@ -6,7 +6,7 @@ import { PEOPLE_PATH } from '../usePeople.js'
 const repo = `https://api.github.com/repos/${GITHUB.owner}/${GITHUB.repo}`
 export const PHOTO_DIR = 'public/people/photos'
 
-async function api(path, { method = 'GET', body } = {}) {
+export async function api(path, { method = 'GET', body } = {}) {
   const res = await fetch(`${repo}${path}`, {
     method,
     headers: {

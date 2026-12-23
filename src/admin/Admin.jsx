@@ -3,6 +3,9 @@ import { SCHOOL, RESULTS, GITHUB } from '../config.js'
 import { formatPhone } from '../i18n.js'
 import PeopleView from './PeopleView.jsx'
 import SettingsView from './SettingsView.jsx'
+import Layout from './Layout.jsx'
+import Dashboard from './Dashboard.jsx'
+import { AdminLang, makeAdminT, initialAdminLang, ADMIN_LANG_KEY } from './adminI18n.js'
 import NoticesEditor from './NoticesEditor.jsx'
 import { csvToTable, tableToCSV, nowDhaka } from '../csv.js'
 import { findKeyColumn, findStatusColumn, norm, statusKind } from '../useResults.js'
@@ -422,7 +425,7 @@ function ResultEditor({ config }) {
 
 /* ---------------- Shell ---------------- */
 
-const TABS = [...RESULTS.map((r) => r.id), 'people', 'notices', 'settings']
+const TABS = ['dashboard', ...RESULTS.map((r) => r.id), 'people', 'notices', 'settings']
 function tabFromHash() {
   const h = window.location.hash.replace(/^#/, '')
   return TABS.includes(h) ? h : TABS[0]
@@ -431,11 +434,18 @@ function tabFromHash() {
 export default function Admin() {
   const [login, setLogin] = useState(null)
   const [checking, setChecking] = useState(!!getToken())
-  // The open tab lives in the address (#exam, #people…) so a reload stays on it.
+  const [lang, setLangState] = useState(initialAdminLang)
+  const i18n = useMemo(() => makeAdminT(lang), [lang])
+  const setLang = (code) => {
+    setLangState(code)
+    try { localStorage.setItem(ADMIN_LANG_KEY, code) } catch { /* storage blocked */ }
+  }
+  // The open page lives in the address (#exam, #people…) so a reload stays on it.
   const [tab, setTabState] = useState(tabFromHash)
   const setTab = (id) => {
     setTabState(id)
     if (window.location.hash !== `#${id}`) window.history.replaceState(null, '', `#${id}`)
+    window.scrollTo({ top: 0 })
   }
   useEffect(() => {
     const onHash = () => setTabState(tabFromHash())
@@ -450,54 +460,25 @@ export default function Admin() {
 
   const signOut = () => { clearToken(); setLogin(null) }
 
-  return (
-    <div className="app admin">
-      <header className="site-header">
-        <div className="header-inner">
-          <div className="brand">
-            <img className="logo" src="../logo-192.png" alt="" width="56" height="56" />
-            <div>
-              <h1>{en(SCHOOL.name)}</h1>
-              <p>Admin panel</p>
-            </div>
-          </div>
-          {login && (
-            <div className="a-user">
-              <span>{login}</span>
-              <a className="a-link" href="../" target="_blank" rel="noreferrer">View site ↗</a>
-              <button className="a-signout" onClick={signOut}>Sign out</button>
-            </div>
-          )}
+  if (checking || !login) {
+    return (
+      <AdminLang.Provider value={i18n}>
+        <div className="app admin ad-auth">
+          {checking ? <main className="a-center"><p className="muted">Checking access…</p></main> : <SignIn onSignedIn={setLogin} />}
         </div>
-      </header>
+      </AdminLang.Provider>
+    )
+  }
 
-      {checking ? <main><p className="muted">Checking access…</p></main>
-        : !login ? <SignIn onSignedIn={setLogin} />
-          : (
-            <>
-              <nav aria-label="Results">
-                <div className="nav-inner">
-                  {RESULTS.map((r) => (
-                    <a key={r.id} href={`#${r.id}`} className={tab === r.id ? 'active' : ''}
-                      onClick={(e) => { e.preventDefault(); setTab(r.id) }}>{en(r.label)}</a>
-                  ))}
-                  {/* Same order as the public menu: results, then people, then home-page notices */}
-                  <a href="#people" className={tab === 'people' ? 'active' : ''}
-                    onClick={(e) => { e.preventDefault(); setTab('people') }}>Teachers &amp; Staff</a>
-                  <a href="#notices" className={tab === 'notices' ? 'active' : ''}
-                    onClick={(e) => { e.preventDefault(); setTab('notices') }}>Notices</a>
-                  <a href="#settings" className={`a-settings-tab ${tab === 'settings' ? 'active' : ''}`}
-                    onClick={(e) => { e.preventDefault(); setTab('settings') }}>⚙️ Settings</a>
-                </div>
-              </nav>
-              <main className="a-main">
-                {tab === 'settings' ? <SettingsView />
-                  : tab === 'notices' ? <NoticesEditor />
-                  : tab === 'people' ? <PeopleView />
-                  : <ResultEditor key={tab} config={RESULTS.find((r) => r.id === tab)} />}
-              </main>
-            </>
-          )}
-    </div>
+  return (
+    <AdminLang.Provider value={i18n}>
+      <Layout tab={tab} onTab={setTab} login={login} onSignOut={signOut} lang={lang} setLang={setLang}>
+        {tab === 'dashboard' ? <Dashboard login={login} onTab={setTab} />
+          : tab === 'settings' ? <SettingsView />
+            : tab === 'notices' ? <NoticesEditor />
+              : tab === 'people' ? <PeopleView />
+                : <ResultEditor key={tab} config={RESULTS.find((r) => r.id === tab)} />}
+      </Layout>
+    </AdminLang.Provider>
   )
 }
