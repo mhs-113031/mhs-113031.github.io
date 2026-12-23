@@ -123,9 +123,8 @@ tr.a-dupe td { background: #fff1d6; }
 .row-menu .icon-btn { background: none; border: 1px solid transparent; color: var(--muted); box-shadow: none; }
 .row-menu .icon-btn:hover, .row-menu .icon-btn[aria-expanded="true"] { background: #f0f3f2; border-color: var(--line); color: var(--ink); }
 .row-menu { position: relative; }
-.row-menu-list { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 170px; display: grid; padding: .3rem;
+.row-menu-list { position: fixed; z-index: 70; min-width: 170px; display: grid; padding: .3rem;
   background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,.16); animation: popin .12s ease-out; }
-.row-menu-list.up { top: auto; bottom: calc(100% + 4px); }
 .row-menu-list button { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .55rem .75rem; border: 0; border-radius: 8px;
   background: none; color: var(--ink); font-weight: 600; font-size: .92rem; text-align: left; box-shadow: none; }
 .row-menu-list button:hover, .row-menu-list button:focus-visible { background: var(--green-soft); outline: none; }

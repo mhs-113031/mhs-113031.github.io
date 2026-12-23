@@ -4,6 +4,7 @@ import { readJson, writeJson, NOTICES_PATH, actionsUrl } from './github.js'
 import { formatNoticeDate } from '../useNotices.js'
 import { nowDhaka } from '../csv.js'
 import Icon from '../Icon.jsx'
+import RowMenu from './RowMenu.jsx'
 
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }) // YYYY-MM-DD
 const EMPTY = { date: '', bn: '', en: '' }
@@ -41,53 +42,6 @@ function DateBlock({ date }) {
     <div className="n-dateblock" aria-hidden>
       <b>{d ? d.getUTCDate() : '—'}</b>
       <span>{d ? d.toLocaleDateString('en-GB', { timeZone: 'UTC', month: 'short', year: 'numeric' }) : ''}</span>
-    </div>
-  )
-}
-
-// The ⋮ menu on each notice. Opens upward near the bottom of the screen; arrow keys move, Escape closes.
-function RowMenu({ label, items, disabled }) {
-  const [open, setOpen] = useState(false)
-  const [up, setUp] = useState(false)
-  const btn = useRef(null)
-  const menu = useRef(null)
-  useEffect(() => {
-    if (!open) return
-    menu.current?.querySelector('button')?.focus()
-    const onDown = (e) => { if (!btn.current?.contains(e.target) && !menu.current?.contains(e.target)) setOpen(false) }
-    const onKey = (e) => {
-      if (e.key === 'Escape') { setOpen(false); btn.current?.focus() }
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault()
-        const list = [...menu.current.querySelectorAll('button')]
-        const i = list.indexOf(document.activeElement)
-        list[(i + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]?.focus()
-      }
-    }
-    document.addEventListener('pointerdown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey) }
-  }, [open])
-  const toggle = () => {
-    if (!open) setUp(btn.current.getBoundingClientRect().bottom + 230 > window.innerHeight)
-    setOpen(!open)
-  }
-  return (
-    <div className="row-menu">
-      <button ref={btn} type="button" className="icon-btn" aria-label={label} title="Actions"
-        aria-haspopup="menu" aria-expanded={open} onClick={toggle} disabled={disabled}>
-        <Icon name="more" />
-      </button>
-      {open && (
-        <div ref={menu} className={`row-menu-list ${up ? 'up' : ''}`} role="menu">
-          {items.map((it) => (
-            <button key={it.label} type="button" role="menuitem" className={it.danger ? 'danger-item' : ''}
-              onClick={() => { setOpen(false); it.onClick() }}>
-              <Icon name={it.icon} /> {it.label}
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   )
 }

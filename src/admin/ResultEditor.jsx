@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '../Icon.jsx'
 import Confirm from './Confirm.jsx'
+import RowMenu from './RowMenu.jsx'
 import { csvToTable, tableToCSV, nowDhaka } from '../csv.js'
-import { findKeyColumn, findStatusColumn, findClassColumn, findNameColumn, norm, statusKind } from '../useResults.js'
+import { findKeyColumn, findStatusColumn, findClassColumn, findNameColumn, findMeritColumn, norm, statusKind } from '../useResults.js'
 import { readResult, writeResult, deleteResult, actionsUrl } from './github.js'
 import { useNow } from '../useNow.js'
 import './resultEditor.css'
@@ -162,11 +163,9 @@ export default function ResultEditor({ config }) {
   const [cls, setCls] = useState('') // '' = all classes
   const [verdict, setVerdict] = useState('') // '' | 'ok' | 'wait' | 'bad'
   const [onlyIssues, setOnlyIssues] = useState(false)
-  const [allCols, setAllCols] = useState(false)
   const [modal, setModal] = useState(null) // {publish} | 'unpublish' | 'discard' | {deleteRow}
   const [busy, setBusy] = useState(false)
   const [flash, setFlash] = useState(null)
-  const [newCol, setNewCol] = useState('')
   const fileRef = useRef(null)
   const publishAt = config.publishAt // set in Settings (settings.js applies it)
   const now = useNow(30000)
@@ -201,7 +200,13 @@ export default function ResultEditor({ config }) {
   const statusCol = columns.length ? findStatusColumn(columns) : null
   const nameCol = columns.length ? findNameColumn(columns) : null
   const main = useMemo(() => summaryColumns(columns), [columns])
-  const shownCols = allCols ? columns : main
+  // The list shows only the key columns; every column (all marks) is in the student form.
+  const shownCols = useMemo(() => {
+    const merit = findMeritColumn(columns)
+    const total = columns.find((c) => /^total( marks)?$/i.test(c.trim()))
+    const keys = [classCol, keyCol, nameCol, statusCol, merit, total].filter((c, i, a) => c && columns.includes(c) && a.indexOf(c) === i)
+    return keys.length >= 3 ? keys : main.slice(0, 6)
+  }, [columns, classCol, keyCol, nameCol, statusCol, main])
   // On phones only the essentials stay; the rest is one tap away in the form.
   const essential = (c) => c === keyCol || c === nameCol || c === statusCol || c === classCol
 
@@ -314,18 +319,6 @@ export default function ResultEditor({ config }) {
 
   const setText = (field, lang, v) => update({ ...working, [field]: fromPair({ ...asPair(working[field]), [lang]: v }) })
 
-  const addColumn = (e) => {
-    e.preventDefault()
-    const c = newCol.trim()
-    if (!c || columns.includes(c)) return
-    update({ ...working, columns: [...columns, c], rows: rows.map((r) => ({ ...r, [c]: '' })) })
-    setNewCol('')
-  }
-  const removeColumn = (c) => {
-    if (!window.confirm(`Remove column “${c}” and its values for every student?`)) return
-    update({ ...working, columns: columns.filter((x) => x !== c), rows: rows.map(({ [c]: _drop, ...r }) => r) })
-  }
-
   const publish = async () => {
     setBusy(true)
     try {
@@ -386,7 +379,7 @@ export default function ResultEditor({ config }) {
             </p>
           </div>
           <div className="re-head-actions">
-            <button className="secondary" onClick={load} title="Reload from GitHub"><Icon name="refresh" /> Reload</button>
+            <button className="secondary icon-btn" onClick={load} title="Reload from GitHub" aria-label="Reload from GitHub"><Icon name="refresh" /></button>
             {file && <button className="danger-outline" onClick={() => setModal('unpublish')}>Remove from site</button>}
           </div>
         </div>
@@ -553,10 +546,10 @@ export default function ResultEditor({ config }) {
                         </td>
                       ))}
                       <td className="re-act">
-                        <button className="re-icon" aria-label={`Edit ${r[nameCol] || r[keyCol]}`} title="Edit"
-                          onClick={(e) => { e.stopPropagation(); setEditing(i) }}><Icon name="edit" /></button>
-                        <button className="re-icon re-del" aria-label={`Delete ${r[nameCol] || r[keyCol]}`} title="Delete"
-                          onClick={(e) => { e.stopPropagation(); setModal({ deleteRow: i }) }}><Icon name="trash" /></button>
+                        <RowMenu label={`Actions for ${r[nameCol] || r[keyCol]}`} items={[
+                          { icon: 'edit', label: 'View / edit', onClick: () => setEditing(i) },
+                          { icon: 'trash', label: 'Delete', danger: true, onClick: () => setModal({ deleteRow: i }) },
+                        ]} />
                       </td>
                     </tr>
                   ))}
@@ -571,28 +564,10 @@ export default function ResultEditor({ config }) {
 
             <div className="re-foot">
               <span className="muted small">
-                Showing <b>{visible.length}</b> of {rows.length} students · Click a student to see or edit all marks
+                Showing <b>{visible.length}</b> of {rows.length} students · Click a student to see all marks
               </span>
-              {columns.length > main.length && (
-                <button className="link-btn small" onClick={() => setAllCols(!allCols)}>
-                  <Icon name="columns" /> {allCols ? 'Show main columns only' : `Show all ${columns.length} columns`}
-                </button>
-              )}
             </div>
 
-            <details className="re-cols">
-              <summary>Manage columns <span className="muted">({columns.length})</span></summary>
-              <p className="muted small">Columns come from the imported sheet. Removing one deletes its values for every student.</p>
-              <ul className="re-col-list">
-                {columns.map((c) => (
-                  <li key={c}>{c}<button className="re-col-x" aria-label={`Remove column ${c}`} title="Remove column" onClick={() => removeColumn(c)}><Icon name="close" /></button></li>
-                ))}
-              </ul>
-              <form className="a-row a-addcol" onSubmit={addColumn}>
-                <input value={newCol} onChange={(e) => setNewCol(e.target.value)} placeholder="New column name" aria-label="New column name" />
-                <button className="secondary" type="submit" disabled={!newCol.trim() || columns.includes(newCol.trim())}><Icon name="plus" /> Add column</button>
-              </form>
-            </details>
           </section>
         </>
       )}

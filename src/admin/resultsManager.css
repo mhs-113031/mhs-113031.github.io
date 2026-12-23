@@ -26,17 +26,6 @@
   background: var(--green); color: #fff; text-decoration: none; margin-right: .2rem; }
 .rm-openbtn:hover { background: var(--green-dark); }
 
-.rm-types { display: grid; gap: .8rem; }
-.rm-types-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
-.rm-types-head h3 { margin: 0; display: flex; align-items: center; gap: .4rem; }
-.rm-types-head p { margin: .25rem 0 0; }
-.rm-type-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
-.rm-type-list li, .rm-type-add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 6.5rem auto; gap: .5rem; align-items: center; }
-.rm-type-list input, .rm-type-add input { padding: .5rem .7rem; }
-.rm-type-add { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; padding-top: .6rem; border-top: 1px solid var(--line); }
-.rm-type-btns { display: flex; gap: .1rem; }
-.rm-type-btns button:disabled { opacity: .3; }
-
 /* Result details form */
 .a-modal.ef { max-width: 640px; padding: 0; display: flex; flex-direction: column; max-height: calc(100vh - 2rem); overflow: hidden; }
 .ef-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.3rem .8rem; border-bottom: 1px solid var(--line); }
@@ -74,12 +63,36 @@
   .rm-status { justify-items: start; text-align: left; grid-auto-flow: column; justify-content: start; align-items: center; gap: .5rem; }
   .rm-btns { justify-content: flex-start; }
   .rm-openbtn { flex: 1; justify-content: center; padding: .55rem .8rem; }
-  .rm-type-list li { grid-template-columns: 1fr 1fr; }
-  .rm-used { grid-column: 1; }
-  .rm-type-btns { grid-column: 2; justify-self: end; }
-  .rm-type-add { grid-template-columns: 1fr 1fr; }
-  .rm-type-add button { grid-column: 1 / -1; }
   .ef-kinds, .ef-row { grid-template-columns: 1fr; }
   .a-modal-bg:has(.ef) { padding: 0; place-items: stretch; }
   .a-modal.ef { max-height: 100vh; height: 100%; border-radius: 0; max-width: none; }
+}
+
+/* Plain results table (replaces the year cards) */
+.rm-card { padding: .4rem .4rem .2rem; }
+.rm-table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+.rm-table th { text-align: left; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
+  padding: .6rem .8rem; border-bottom: 1px solid var(--line); }
+.rm-table td { padding: .7rem .8rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.rm-table tbody tr:last-child td { border-bottom: 0; }
+.rm-table tbody tr { cursor: pointer; }
+.rm-table tbody tr:hover { background: #fafcfb; }
+.rm-table tr.is-hidden td { color: var(--muted); }
+.rm-name { display: inline-flex; align-items: center; gap: .55rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+.rm-name .ic { color: var(--green); }
+.rm-name:hover { color: var(--green); }
+.rm-table td.rm-act { width: 1%; text-align: right; }
+.ef-more { border: 1px solid var(--line); border-radius: 10px; padding: .6rem .8rem; }
+.ef-more summary { cursor: pointer; font-weight: 700; font-size: .9rem; }
+.ef-more[open] summary { margin-bottom: .6rem; }
+.ef-kind { align-items: center; }
+@media (max-width: 640px) {
+  .rm-table thead { display: none; }
+  .rm-table, .rm-table tbody { display: block; }
+  .rm-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .8rem; padding: .6rem .6rem; border-bottom: 1px solid var(--line); }
+  .rm-table tbody tr:last-child { border-bottom: 0; }
+  .rm-table td { padding: 0; border: 0; font-size: .85rem; }
+  .rm-table td { order: 2; }
+  .rm-table td:first-child { order: 0; flex: 1 1 calc(100% - 3.5rem); min-width: 0; }
+  .rm-table td.rm-act { order: 1; width: auto; }
 }

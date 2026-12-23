@@ -5,6 +5,8 @@
 //   "examTypes": [{ "id": "final", "name": { "en": "Final", "bn": "বার্ষিক" } }, …],
 //   "results": [
 //     { "id": "exam", "kind": "exam", "year": "2026", "type": "final", "classes": ["6","7","8","9"],
+//       "name": { "en": "Final", "bn": "বার্ষিক" },  (optional: the exam's own name, typed in the admin panel;
+//                                                     without it the name comes from examTypes by `type`)
 //       "publishAt": "2026-12-24T11:00:00+06:00", "examTitle": "বার্ষিক পরীক্ষা-২০২৬", "show": true },
 //     { "id": "admission-2027", "kind": "admission", "year": "2027", "classes": ["6"], "publishAt": null, "show": true }
 //   ]
@@ -49,6 +51,14 @@ export function classesLabel(classes) {
 export const typeName = (typeId, types = EXAM_TYPES) =>
   types.find((t) => t.id === typeId)?.name || { en: typeId || 'Exam', bn: typeId || 'পরীক্ষা' }
 
+// An exam's name: its own (typed in the admin panel), else its type's name.
+export const examName = (e, types = EXAM_TYPES) => (e.name?.en
+  ? { en: e.name.en, bn: e.name.bn || e.name.en }
+  : typeName(e.type, types))
+
+// "Half Yearly" -> "half-yearly" (the exam's type id, used in new result ids)
+export const typeSlug = (s) => String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'exam'
+
 // The id (and data file name) for a new result. Never changes once created.
 export function makeId(entry, taken = []) {
   const base = entry.kind === 'admission' ? `admission-${entry.year}` : `exam-${entry.year}-${entry.type}`
@@ -86,7 +96,7 @@ export function buildResult(e, types = EXAM_TYPES) {
       },
     }
   }
-  const t = typeName(e.type, types)
+  const t = examName(e, types)
   return {
     ...common,
     icon: 'exam',
