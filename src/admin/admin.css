@@ -63,3 +63,12 @@ tr.a-dupe td { background: #fff1d6; }
 
 .a-modal .alert, .a-status .alert, .admin p.alert { display: block; }
 .a-fields input, .a-confirm input { font-weight: 400; }
+
+/* Teachers & Staff: open a private file */
+.a-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.a-file .button-like { display: inline-block; font-weight: 700; padding: .65rem 1.1rem; border-radius: 10px; cursor: pointer;
+  background: var(--green); color: #fff; border: 1px solid var(--green); }
+.a-file:focus-within .button-like { outline: 3px solid rgba(0,105,76,.35); outline-offset: 2px; }
+.a-error { color: var(--red); font-weight: 600; }
+.a-main .chip.on, .a-main .chip.on:hover { background: var(--green); border-color: var(--green); color: #fff; }
+.a-main .chip.on b { color: #fff; }

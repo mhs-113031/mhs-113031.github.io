@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { previewOn } from './preview.js'
 
 // Loads public/results/<name>.json at runtime.
 // A missing file means "not published yet".
@@ -18,7 +19,9 @@ async function load(name) {
   }
 }
 
-export function useResults(name) {
+// Before `publishAt` a result counts as unpublished (countdown shows), even if the
+// file is already uploaded, unless preview mode is on in this browser.
+export function useResults(name, publishAt) {
   const [state, setState] = useState({ status: 'loading' })
   const [tick, setTick] = useState(0)
 
@@ -26,11 +29,13 @@ export function useResults(name) {
     let cancelled = false
     load(name).then((s) => {
       if (cancelled) return
+      const early = s.status === 'ready' && publishAt && Date.now() < new Date(publishAt).getTime()
+      if (early) s = previewOn ? { ...s, preview: true } : { status: 'unpublished' }
       // Keep showing the old state while re-checking, unless it changed.
       setState((prev) => (prev.status === s.status && s.status !== 'ready' ? prev : s))
     })
     return () => { cancelled = true }
-  }, [name, tick])
+  }, [name, publishAt, tick])
 
   const reload = useCallback(() => setTick((t) => t + 1), [])
   return { ...state, reload }

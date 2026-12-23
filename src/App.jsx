@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { SCHOOL, NOTICES, RESULTS } from './config.js'
+import { SCHOOL, NOTICES, RESULTS, PEOPLE } from './config.js'
 import ResultPage from './ResultPage.jsx'
+import People from './People.jsx'
 import { useResults } from './useResults.js'
 import { LANGS, LangContext, initialLang, makeT, useT, formatPhone } from './i18n.js'
 
@@ -14,13 +15,13 @@ const FbIcon = () => (
 function parseHash() {
   const [tab = '', ...rest] = decodeURIComponent(window.location.hash.replace(/^#\/?/, '')).split('/')
   const valid = RESULTS.some((r) => r.id === tab)
-  if (tab === 'contact') return { tab, roll: '' }
+  if (tab === 'contact' || PEOPLE.some((p) => p.id === tab)) return { tab, roll: '' }
   return { tab: valid ? tab : 'home', roll: valid ? rest.join('/') : '' }
 }
 
 function ResultTile({ r }) {
   const { t, pick, locale } = useT()
-  const { status } = useResults(r.id)
+  const { status } = useResults(r.id, r.publishAt)
   const date = r.publishAt && new Date(r.publishAt).toLocaleString(locale, {
     timeZone: 'Asia/Dhaka', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true,
   })
@@ -121,6 +122,58 @@ function Home() {
   )
 }
 
+// "People ▾" in the menu bar. The bar scrolls sideways on phones, so the list is
+// placed with position: fixed under the button instead of inside the bar.
+function NavDropdown({ label, items, current }) {
+  const [pos, setPos] = useState(null)
+  const btnRef = useRef(null)
+  const menuRef = useRef(null)
+  const open = pos !== null
+  const close = () => setPos(null)
+  const toggle = () => {
+    if (open) return close()
+    const r = btnRef.current.getBoundingClientRect()
+    setPos({ top: r.bottom + 6, left: Math.max(8, Math.min(r.left, window.innerWidth - 228)) })
+  }
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => { if (e.key === 'Escape') close() }
+    const onDown = (e) => {
+      if (!btnRef.current?.contains(e.target) && !menuRef.current?.contains(e.target)) close()
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onDown)
+    window.addEventListener('scroll', close, { passive: true })
+    window.addEventListener('resize', close)
+    window.addEventListener('hashchange', close)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('scroll', close)
+      window.removeEventListener('resize', close)
+      window.removeEventListener('hashchange', close)
+    }
+  }, [open])
+  const active = items.some((i) => i.id === current)
+  return (
+    <>
+      <button type="button" ref={btnRef} className={`nav-drop ${active ? 'active' : ''}`}
+        aria-haspopup="true" aria-expanded={open} onClick={toggle}>
+        {label} <span className="caret" aria-hidden>▾</span>
+      </button>
+      {open && (
+        <div className="nav-menu" ref={menuRef} style={{ top: pos.top, left: pos.left }}>
+          {items.map((i) => (
+            <a key={i.id} href={i.href} className={current === i.id ? 'active' : ''} onClick={close}>
+              <span aria-hidden>{i.icon}</span> {i.label}
+            </a>
+          ))}
+        </div>
+      )}
+    </>
+  )
+}
+
 function LangSwitch({ lang, setLang }) {
   return (
     <div className="lang-switch no-print" role="group" aria-label="Language / ভাষা">
@@ -196,15 +249,17 @@ export default function App() {
 
   const links = [
     { href: '#home', id: 'home', label: t('home') },
-    ...RESULTS.map((r) => ({ href: `#${r.id}`, id: r.id, label: pick(r.label) })),
+    ...RESULTS.map((r) => ({ href: `#${r.id}`, id: r.id, label: pick(r.label), short: r.navLabel && pick(r.navLabel) })),
     { href: '#contact', id: 'contact', label: t('contact') },
   ]
+  const people = PEOPLE.map((p) => ({ ...p, href: `#${p.id}`, label: t(p.id) }))
+  const peoplePage = PEOPLE.some((p) => p.id === route.tab)
 
   useEffect(() => {
     document.documentElement.lang = lang
     document.title = active ? `${pick(active.label)} — ${pick(SCHOOL.name)}`
-      : route.tab === 'contact' ? `${t('contact')} — ${pick(SCHOOL.name)}` : pick(SCHOOL.name)
-  }, [lang, active, pick, route.tab, t])
+      : route.tab === 'contact' || peoplePage ? `${t(route.tab)} — ${pick(SCHOOL.name)}` : pick(SCHOOL.name)
+  }, [lang, active, pick, route.tab, t, peoplePage])
 
   const setRoll = (input) => {
     // Bangla digits -> ASCII so shared links stay readable.
@@ -239,6 +294,11 @@ export default function App() {
                     <a key={l.id} href={l.href} className={route.tab === l.id ? 'active' : ''}
                       onClick={() => setMenuOpen(false)}>{l.label}</a>
                   ))}
+                  <div className="burger-group">{t('people')}</div>
+                  {people.map((l) => (
+                    <a key={l.id} href={l.href} className={`sub ${route.tab === l.id ? 'active' : ''}`}
+                      onClick={() => setMenuOpen(false)}><span aria-hidden>{l.icon}</span> {l.label}</a>
+                  ))}
                 </div>
               )}
             </div>
@@ -247,15 +307,19 @@ export default function App() {
         <nav className="main-nav no-print" aria-label="Main" ref={navRef}>
           <div className="nav-inner">
             {links.map((l) => (
-              <a key={l.id} href={l.href} className={route.tab === l.id ? 'active' : ''}>{l.label}</a>
+              <a key={l.id} href={l.href} className={route.tab === l.id ? 'active' : ''}>
+                {l.short ? <><span className="nav-long">{l.label}</span><span className="nav-short">{l.short}</span></> : l.label}
+              </a>
             ))}
+            <NavDropdown label={t('people')} items={people} current={route.tab} />
           </div>
         </nav>
 
         <main>
           {active
             ? <ResultPage key={active.id} config={active} roll={route.roll} onRoll={setRoll} />
-            : route.tab === 'contact' ? <Contact /> : <Home />}
+            : route.tab === 'contact' ? <Contact />
+              : peoplePage ? <People page={route.tab} /> : <Home />}
         </main>
 
         <footer className="site-footer">

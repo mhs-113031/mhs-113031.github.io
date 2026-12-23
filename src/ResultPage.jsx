@@ -7,6 +7,7 @@ import { useNow } from './useNow.js'
 import { useT, formatPhone } from './i18n.js'
 import { SCHOOL } from './config.js'
 import ResultSheet from './ResultSheet.jsx'
+import { turnOffPreview } from './preview.js'
 
 const PAGE = 50
 // Wider results (e.g. per-subject marks) show only the first columns in the full list;
@@ -108,9 +109,9 @@ function ResultCard({ row, columns, allColumns = columns, cols, onShare, shared,
 }
 
 export default function ResultPage({ config, roll, onRoll }) {
-  const { t, num, pick } = useT()
+  const { t, num, pick, locale } = useT()
   const title = pick(config.title)
-  const state = useResults(config.id)
+  const state = useResults(config.id, config.publishAt)
   const { status, data, reload } = state
   const now = useNow(1000)
   // With a "Class" column the route is "class/roll" (e.g. "6/12").
@@ -259,10 +260,20 @@ export default function ResultPage({ config, roll, onRoll }) {
     window.scrollTo({ top: 0 })
   }
 
+  // Preview mode (admin only): the public still sees the countdown.
+  const banner = state.preview && (
+    <div className="preview-banner no-print" role="status">
+      <span>👁️ {t('previewOn', { date: new Date(config.publishAt).toLocaleString(locale, {
+        timeZone: 'Asia/Dhaka', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true }) })}</span>
+      <button className="secondary" onClick={turnOffPreview}>{t('previewOff')}</button>
+    </div>
+  )
+
   // Details page: one student's result card.
   if (matches && matches.length > 0) {
     return (
       <>
+        {banner}
         <div className="detail-bar no-print">
           <button className="secondary" onClick={() => { onRoll(''); window.scrollTo({ top: 0 }) }}>← {t('backToList')}</button>
           <div className="detail-actions">
@@ -279,6 +290,7 @@ export default function ResultPage({ config, roll, onRoll }) {
 
   return (
     <>
+      {banner}
       <section className="card search-card">
         <div className="title-row">
           <div>
