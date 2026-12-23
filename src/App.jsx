@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { SCHOOL, RESULTS, PEOPLE } from './config.js'
 import ResultPage from './ResultPage.jsx'
 import People from './People.jsx'
-import { useResults } from './useResults.js'
+import Home from './Home.jsx'
+import { useScheduledResults } from './useSchedule.js'
 import { useNotices, formatNoticeDate } from './useNotices.js'
 import { LANGS, LangContext, initialLang, makeT, useT, formatPhone } from './i18n.js'
 
@@ -18,29 +19,6 @@ function parseHash() {
   const valid = RESULTS.some((r) => r.id === tab)
   if (tab === 'contact' || PEOPLE.some((p) => p.id === tab)) return { tab, roll: '' }
   return { tab: valid ? tab : 'home', roll: valid ? rest.join('/') : '' }
-}
-
-function ResultTile({ r }) {
-  const { t, pick, locale } = useT()
-  const { status } = useResults(r.id, r.publishAt)
-  const date = r.publishAt && new Date(r.publishAt).toLocaleString(locale, {
-    timeZone: 'Asia/Dhaka', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true,
-  })
-  const pill =
-    status === 'ready' ? <span className="pill live">● {t('published')}</span>
-      : status === 'loading' ? <span className="pill">…</span>
-        : <span className="pill soon">{date ? t('comingOn', { date }) : t('comingSoon')}</span>
-  return (
-    <a className="tile" href={`#${r.id}`}>
-      <div className="tile-top">
-        <span className="tile-icon" aria-hidden>{r.icon}</span>
-        {pill}
-      </div>
-      <h3>{pick(r.label)}</h3>
-      <p className="muted">{pick(r.description)}</p>
-      <span className="tile-cta">{status === 'ready' ? t('checkNow') : t('viewDetails')}</span>
-    </a>
-  )
 }
 
 function Contact() {
@@ -78,49 +56,6 @@ function Contact() {
       </div>
       <p className="muted small">{t('footerNote')}</p>
     </section>
-  )
-}
-
-function Home() {
-  const { t, pick, lang } = useT()
-  const notices = useNotices()
-  return (
-    <>
-      <section className="hero">
-        <img className="hero-logo" src="./logo-192.png" alt={pick(SCHOOL.name)} width="96" height="96" />
-        <div>
-          <h2>{t('portalTitle')}</h2>
-          <p>{t('portalIntro', { school: pick(SCHOOL.name) })}</p>
-        </div>
-      </section>
-      <div className="tiles">
-        {RESULTS.map((r) => <ResultTile key={r.id} r={r} />)}
-      </div>
-      {notices?.length > 0 && (
-        <section className="card">
-          <h3>📢 {t('notices')}</h3>
-          <ul className="notices">
-            {notices.map((n, i) => (
-              <li key={i}><span className="date">{formatNoticeDate(n.date, lang)}</span><span>{pick(n.text)}</span></li>
-            ))}
-          </ul>
-          {SCHOOL.facebook && (
-            <a className="fb-link" href={SCHOOL.facebook} target="_blank" rel="noopener noreferrer">
-              <FbIcon /> {t('followFb')} →
-            </a>
-          )}
-        </section>
-      )}
-      <section className="card help">
-        <h3>{t('howTo')}</h3>
-        <ol>
-          <li>{t('howTo1')}</li>
-          {/* howTo2 contains <b> from our own strings table only */}
-          <li dangerouslySetInnerHTML={{ __html: t('howTo2') }} />
-          <li>{t('howTo3')}</li>
-        </ol>
-      </section>
-    </>
   )
 }
 
@@ -223,6 +158,7 @@ export default function App() {
   const [lang, setLangState] = useState(initialLang)
   const i18n = useMemo(() => makeT(lang), [lang])
   const { t, pick } = i18n
+  const notices = useNotices()
 
   const setLang = (code) => {
     setLangState(code)
@@ -235,7 +171,10 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
+  // Results with the publish times set in the admin panel (null while loading).
+  const results = useScheduledResults()
   const active = RESULTS.find((r) => r.id === route.tab)
+  const activeConfig = results?.find((r) => r.id === route.tab)
 
   useEffect(() => {
     if (!showMenu) return
@@ -252,8 +191,9 @@ export default function App() {
   const links = [
     { href: '#home', id: 'home', label: t('home') },
     ...RESULTS.map((r) => ({ href: `#${r.id}`, id: r.id, label: pick(r.label), short: r.navLabel && pick(r.navLabel) })),
-    { href: '#contact', id: 'contact', label: t('contact') },
   ]
+  // Menu order (public site): Home · Admission · Exam · People ▾ · Contact
+  const contact = { href: '#contact', id: 'contact', label: t('contact') }
   const people = PEOPLE.map((p) => ({ ...p, href: `#${p.id}`, label: t(p.id) }))
   const peoplePage = PEOPLE.some((p) => p.id === route.tab)
 
@@ -301,6 +241,8 @@ export default function App() {
                     <a key={l.id} href={l.href} className={`sub ${route.tab === l.id ? 'active' : ''}`}
                       onClick={() => setMenuOpen(false)}><span aria-hidden>{l.icon}</span> {l.label}</a>
                   ))}
+                  <a href={contact.href} className={`sep ${route.tab === contact.id ? 'active' : ''}`}
+                    onClick={() => setMenuOpen(false)}>{contact.label}</a>
                 </div>
               )}
             </div>
@@ -314,14 +256,18 @@ export default function App() {
               </a>
             ))}
             <NavDropdown label={t('people')} items={people} current={route.tab} />
+            <a href={contact.href} className={route.tab === contact.id ? 'active' : ''}>{contact.label}</a>
           </div>
         </nav>
 
         <main>
           {active
-            ? <ResultPage key={active.id} config={active} roll={route.roll} onRoll={setRoll} />
+            ? (activeConfig
+              ? <ResultPage key={active.id} config={activeConfig} roll={route.roll} onRoll={setRoll} />
+              : <p className="muted loading-line">…</p>)
             : route.tab === 'contact' ? <Contact />
-              : peoplePage ? <People page={route.tab} /> : <Home />}
+              : peoplePage ? <People page={route.tab} />
+                : <Home results={results} notices={notices || []} formatDate={(d) => formatNoticeDate(d, lang)} />}
         </main>
 
         <footer className="site-footer">

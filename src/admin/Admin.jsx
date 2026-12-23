@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SCHOOL, RESULTS, GITHUB } from '../config.js'
 import { formatPhone } from '../i18n.js'
 import PeopleView from './PeopleView.jsx'
+import ScheduleCard from './ScheduleCard.jsx'
 import NoticesEditor from './NoticesEditor.jsx'
 import { csvToTable, tableToCSV, nowDhaka } from '../csv.js'
 import { findKeyColumn, findStatusColumn, norm, statusKind } from '../useResults.js'
@@ -135,6 +136,7 @@ function ResultEditor({ config }) {
   const [flash, setFlash] = useState(null)
   const [newCol, setNewCol] = useState('')
   const fileRef = useRef(null)
+  const [publishAt, setPublishAt] = useState(config.publishAt) // from the Publish time card
 
   const load = useCallback(async () => {
     setRemote({ status: 'loading' })
@@ -285,6 +287,8 @@ function ResultEditor({ config }) {
         </div>
       </section>
 
+      <ScheduleCard config={config} onChange={setPublishAt} />
+
       {flash && (
         <p className={`alert ${flash.kind}`} role="status">
           {flash.text} {flash.link && <a href={flash.link} target="_blank" rel="noreferrer">Watch deploy →</a>}
@@ -381,7 +385,7 @@ function ResultEditor({ config }) {
           <span><b>Unpublished changes</b> — {working?.rows.length ?? 0} rows</span>
           <div className="a-row">
             <button className="secondary" onClick={() => setModal('discard')}>Discard</button>
-            <button onClick={() => setModal({ publish: true, early: !!config.publishAt && Date.now() < new Date(config.publishAt).getTime() })} disabled={!working || working.rows.length === 0 || editing !== null}>Publish to site</button>
+            <button onClick={() => setModal({ publish: true, early: !!publishAt && Date.now() < new Date(publishAt).getTime() })} disabled={!working || working.rows.length === 0 || editing !== null}>Publish to site</button>
           </div>
         </div>
       )}
@@ -391,7 +395,7 @@ function ResultEditor({ config }) {
           confirmWord={modal.early ? 'PUBLISH' : null}>
           <p>{working.rows.length} rows will be visible to everyone at <b>{location.origin}/</b> within about 1–2 minutes.</p>
           {modal.early && (
-            <p className="alert warn">⚠️ The announced publish time is <b>{new Date(config.publishAt).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', dateStyle: 'long', timeStyle: 'short' })}</b>. Publishing now makes the result public early.</p>
+            <p className="alert warn">⚠️ The announced publish time is <b>{new Date(publishAt).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', dateStyle: 'long', timeStyle: 'short' })}</b>. Publishing now makes the result public early.</p>
           )}
         </Confirm>
       )}
@@ -460,10 +464,11 @@ export default function Admin() {
                     <a key={r.id} href={`#${r.id}`} className={tab === r.id ? 'active' : ''}
                       onClick={(e) => { e.preventDefault(); setTab(r.id) }}>{en(r.label)}</a>
                   ))}
-                  <a href="#notices" className={tab === 'notices' ? 'active' : ''}
-                    onClick={(e) => { e.preventDefault(); setTab('notices') }}>Notices</a>
+                  {/* Same order as the public menu: results, then people, then home-page notices */}
                   <a href="#people" className={tab === 'people' ? 'active' : ''}
                     onClick={(e) => { e.preventDefault(); setTab('people') }}>Teachers &amp; Staff</a>
+                  <a href="#notices" className={tab === 'notices' ? 'active' : ''}
+                    onClick={(e) => { e.preventDefault(); setTab('notices') }}>Notices</a>
                 </div>
               </nav>
               <main className="a-main">

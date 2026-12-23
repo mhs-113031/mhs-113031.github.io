@@ -6,7 +6,8 @@ export const SCHOOL = {
   tagline: { en: 'Official Results Portal', bn: 'অফিসিয়াল ফলাফল পোর্টাল' },
   // Fill these in (leave '' to hide):
   address: { en: 'Mojlishpur, Kendua, Netrokona', bn: 'মজলিশপুর, কেন্দুয়া, নেত্রকোণা' },
-  eiin: '',
+  eiin: '113031',
+  established: '1963', // from the school's letterhead (01-04-1963)
   phone: '',
   // Admin contact: shown in the footer, the "not found" message and the admin sign-in page.
   contact: '+8801303094716',
