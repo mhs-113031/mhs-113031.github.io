@@ -4,29 +4,33 @@ import { useNow } from './useNow.js'
 import Countdown from './Countdown.jsx'
 import { formatPublishTime } from './publishTime.js'
 import { resultYears } from './results.js'
+import { classFile } from './useResults.js'
 import Icon from './Icon.jsx'
 import './resultsIndex.css'
 
 // #results: every result, year by year. Pick a year; admission and exams are listed with their
 // classes and whether they are out, counting down, or not published yet.
 
-// Is public/results/<id>.json there? (HEAD request: no download; dev servers answer
-// missing files with index.html, so the type must be JSON)
-function useUploaded(id) {
+// Is there a file for this result: any of its class files, or the older single <id>.json?
+// (HEAD request: no download; dev servers answer missing files with index.html, so the type must be JSON)
+const exists = (path) => fetch(`./results/${path}?t=${Date.now()}`, { method: 'HEAD', cache: 'no-store' })
+  .then((r) => r.ok && /json/.test(r.headers.get('content-type') || ''), () => false)
+
+function useUploaded({ id, dir, classes }) {
   const [state, setState] = useState(null) // null = checking
+  const paths = (dir ? (classes || []).map((c) => classFile(dir, c)) : [`${id}.json`]).join('|')
   useEffect(() => {
     let cancelled = false
-    fetch(`./results/${id}.json?t=${Date.now()}`, { method: 'HEAD', cache: 'no-store' })
-      .then((r) => !cancelled && setState(r.ok && /json/.test(r.headers.get('content-type') || '')))
-      .catch(() => !cancelled && setState(false))
+    Promise.all(paths.split('|').filter(Boolean).map(exists))
+      .then((found) => !cancelled && setState(found.includes(true)))
     return () => { cancelled = true }
-  }, [id])
+  }, [paths])
   return state
 }
 
 function Row({ r, now }) {
   const { t, pick, lang } = useT()
-  const uploaded = useUploaded(r.id)
+  const uploaded = useUploaded(r)
   const before = r.publishAt && new Date(r.publishAt).getTime() > now
   const live = uploaded && !before
   const name = r.kind === 'exam' ? pick(r.typeName) : t('admissionKind')
