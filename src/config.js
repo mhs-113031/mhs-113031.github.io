@@ -8,6 +8,10 @@ export const SCHOOL = {
   address: { en: 'Mojlishpur, Kendua, Netrokona', bn: 'মজলিশপুর, কেন্দুয়া, নেত্রকোণা' },
   eiin: '113031',
   established: '1963', // from the school's letterhead (01-04-1963)
+  // Also from the letterhead; shown on the Contact page.
+  postOffice: { en: 'Mojlishpur', bn: 'মজলিশপুর' },
+  schoolCode: '8304',
+  centreCode: '284',
   phone: '',
   // Admin contact: shown in the footer, the "not found" message and the admin sign-in page.
   contact: '+8801303094716',

@@ -3,9 +3,10 @@ import { SCHOOL, RESULTS, PEOPLE } from './config.js'
 import ResultPage from './ResultPage.jsx'
 import People from './People.jsx'
 import Home from './Home.jsx'
+import Contact from './Contact.jsx'
 import { useScheduledResults } from './useSchedule.js'
 import { useNotices, formatNoticeDate } from './useNotices.js'
-import { LANGS, LangContext, initialLang, makeT, useT, formatPhone } from './i18n.js'
+import { LANGS, LangContext, initialLang, makeT } from './i18n.js'
 
 const YEAR = new Date().getFullYear()
 
@@ -19,44 +20,6 @@ function parseHash() {
   const valid = RESULTS.some((r) => r.id === tab)
   if (tab === 'contact' || PEOPLE.some((p) => p.id === tab)) return { tab, roll: '' }
   return { tab: valid ? tab : 'home', roll: valid ? rest.join('/') : '' }
-}
-
-function Contact() {
-  const { t, pick, num } = useT()
-  return (
-    <section className="card contact-page">
-      <img className="contact-logo" src="./logo-192.png" alt="" width="88" height="88" />
-      <h2>{t('contactTitle')}</h2>
-      <p className="muted">{pick(SCHOOL.name)}</p>
-      <div className="contact-list">
-        {SCHOOL.contact && (
-          <a className="contact-item" href={`tel:${SCHOOL.contact}`}>
-            <span className="contact-icon" aria-hidden>📞</span>
-            <span><small>{t('adminContact')}</small><b>{num(formatPhone(SCHOOL.contact))}</b></span>
-          </a>
-        )}
-        {SCHOOL.facebook && (
-          <a className="contact-item" href={SCHOOL.facebook} target="_blank" rel="noopener noreferrer">
-            <span className="contact-icon fb" aria-hidden><FbIcon /></span>
-            <span><small>{t('facebook')}</small><b>facebook.com/{SCHOOL.facebook.replace(/^https?:\/\/(www\.)?facebook\.com\//, '').replace(/\/$/, '')}</b></span>
-          </a>
-        )}
-        {SCHOOL.address && (
-          <div className="contact-item">
-            <span className="contact-icon" aria-hidden>📍</span>
-            <span><small>{t('address')}</small><b>{pick(SCHOOL.address)}</b></span>
-          </div>
-        )}
-        {SCHOOL.eiin && (
-          <div className="contact-item">
-            <span className="contact-icon" aria-hidden>🏫</span>
-            <span><small>EIIN</small><b>{num(SCHOOL.eiin)}</b></span>
-          </div>
-        )}
-      </div>
-      <p className="muted small">{t('footerNote')}</p>
-    </section>
-  )
 }
 
 // "People ▾" in the menu bar. The bar scrolls sideways on phones, so the list is
