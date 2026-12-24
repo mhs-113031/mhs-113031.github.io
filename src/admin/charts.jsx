@@ -1,6 +1,6 @@
 // Small chart pieces for the admin Reports page: plain SVG and HTML, no chart library.
 // Colours: one series uses slot 1; splits use the fixed categorical order (see reports.css).
-// Every chart has a table view, so no value depends on hovering or on colour alone.
+// Every chart links to its numbers as a table (Report data), so no value depends on hovering or on colour alone.
 import { useLayoutEffect, useRef, useState } from 'react'
 import { SLOTS, INK_ON, fmt, full } from './chartKit.js'
 
@@ -29,27 +29,20 @@ function ticks(max) {
   return out.length < 2 ? [0, step] : out
 }
 
-/* ---------- Card with a table view ---------- */
+/* ---------- Card ---------- */
 
-export function ChartCard({ title, sub, table, children, className = '' }) {
+// data: the Report data page that shows this chart's numbers as a table (with more filters).
+export function ChartCard({ title, sub, data, children, className = '' }) {
   return (
     <section className={`card rp-card ${className}`}>
       <header className="rp-card-head">
-        <h3>{title}</h3>
-        {sub && <p>{sub}</p>}
+        <div>
+          <h3>{title}</h3>
+          {sub && <p>{sub}</p>}
+        </div>
+        {data && <a className="rp-data-link" href={`#reports/data/${data}`} aria-label={`View data: ${title}`}>View data <span aria-hidden>→</span></a>}
       </header>
       {children}
-      {table && (
-        <details className="rp-table">
-          <summary>Show as table</summary>
-          <div className="rp-table-scroll">
-            <table>
-              <thead><tr>{table.head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
-              <tbody>{table.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{typeof c === 'number' ? full(c) : c}</td>)}</tr>)}</tbody>
-            </table>
-          </div>
-        </details>
-      )}
     </section>
   )
 }

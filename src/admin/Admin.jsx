@@ -77,6 +77,7 @@ const TABS = ['dashboard', 'reports', 'results', 'people', 'notices', 'pages', '
 function tabFromHash() {
   const h = decodeURIComponent(window.location.hash.replace(/^#/, ''))
   if (h.startsWith('results/')) return 'results'
+  if (h.startsWith('reports/')) return 'reports'
   if (h.startsWith('result/') && RESULTS.some((r) => `result/${r.id}` === h)) return h
   if (RESULTS.some((r) => r.id === h)) return `result/${h}`
   return TABS.includes(h) ? h : TABS[0]
