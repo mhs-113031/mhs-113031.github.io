@@ -119,6 +119,10 @@
         "bn": "সহকারী শিক্ষক",
         "en": "Assistant Teacher"
       },
+      "subject": {
+        "bn": "গ্রন্থাগার ও তথ্য বিজ্ঞান",
+        "en": "Library and Information Science"
+      },
       "photo": ""
     },
     {
@@ -130,6 +134,10 @@
       "role": {
         "bn": "সহকারী শিক্ষক",
         "en": "Assistant Teacher"
+      },
+      "subject": {
+        "bn": "শারীরিক শিক্ষা",
+        "en": "Physical"
       },
       "photo": ""
     },
@@ -156,8 +164,8 @@
         "en": "Assistant Teacher"
       },
       "subject": {
-        "bn": "আইসিটি",
-        "en": "তথ্য ও যোগাযোগ প্রযুক্তি"
+        "bn": "তথ্য ও যোগাযোগ প্রযুক্তি (আইসিটি)",
+        "en": "Information and communication technology (ICT)"
       },
       "photo": ""
     }
