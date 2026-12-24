@@ -51,15 +51,15 @@
         "8",
         "9"
       ],
-      "publishAt": "2026-12-24T12:00:00+06:00",
+      "publishAt": "2026-12-24T14:00:00+06:00",
       "show": true,
+      "dir": "exam/2026/final",
       "type": "final",
       "name": {
         "en": "Final",
         "bn": "বার্ষিক"
       },
-      "examTitle": "বার্ষিক পরীক্ষা-২০২৬",
-      "dir": "exam/2026/final"
+      "examTitle": "বার্ষিক পরীক্ষা-২০২৬"
     }
   ]
 }
