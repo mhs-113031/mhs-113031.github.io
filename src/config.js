@@ -37,7 +37,7 @@ export const VISITORS_DB = 'https://mhs-arbs23-default-rtdb.asia-southeast1.fire
 // not a secret: the database security rules (database.rules.json) decide who can read and write.
 // Leave '' to turn accounts and the blog off (their pages then say "not open yet").
 export const FIREBASE = {
-  apiKey: '',
+  apiKey: 'AIzaSyA2yHcx0-_ynaMHmrVDVlbzdIM_CpSuwhs',
   db: VISITORS_DB,
 }
 
