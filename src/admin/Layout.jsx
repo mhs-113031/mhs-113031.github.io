@@ -11,6 +11,7 @@ function navGroups(t) {
     { label: t('content'), items: [
       { id: 'people', icon: 'people', label: t('people') },
       { id: 'notices', icon: 'notices', label: t('notices') },
+      { id: 'pages', icon: 'file', label: t('pagesNav') },
     ] },
     { label: t('system'), items: [{ id: 'settings', icon: 'settings', label: t('settings') }] },
   ]
