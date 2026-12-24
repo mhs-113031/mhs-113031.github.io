@@ -1,6 +1,93 @@
 {
   "albums": [
     {
+      "id": "amy1s9zldkai",
+      "title": {
+        "en": "Annual Examination-2026",
+        "bn": "বার্ষিক পরীক্ষা-২০২৬"
+      },
+      "date": "2026-12-24",
+      "photos": [
+        {
+          "id": "pmy1saqai6o1",
+          "src": "gallery/photos/amy1s9zldkai/pmy1saqai6o1.jpg",
+          "thumb": "gallery/photos/amy1s9zldkai/pmy1saqai6o1-t.jpg",
+          "w": 1600,
+          "h": 900,
+          "caption": {
+            "en": "1",
+            "bn": "১"
+          }
+        },
+        {
+          "id": "pmy1saqejduh",
+          "src": "gallery/photos/amy1s9zldkai/pmy1saqejduh.jpg",
+          "thumb": "gallery/photos/amy1s9zldkai/pmy1saqejduh-t.jpg",
+          "w": 1600,
+          "h": 900,
+          "caption": {
+            "en": "2",
+            "bn": "২"
+          }
+        },
+        {
+          "id": "pmy1saqilvx4",
+          "src": "gallery/photos/amy1s9zldkai/pmy1saqilvx4.jpg",
+          "thumb": "gallery/photos/amy1s9zldkai/pmy1saqilvx4-t.jpg",
+          "w": 1600,
+          "h": 900,
+          "caption": {
+            "en": "3",
+            "bn": "৩"
+          }
+        },
+        {
+          "id": "pmy1saqm9700",
+          "src": "gallery/photos/amy1s9zldkai/pmy1saqm9700.jpg",
+          "thumb": "gallery/photos/amy1s9zldkai/pmy1saqm9700-t.jpg",
+          "w": 1600,
+          "h": 900,
+          "caption": {
+            "en": "4",
+            "bn": "৪"
+          }
+        },
+        {
+          "id": "pmy1saqpz8yv",
+          "src": "gallery/photos/amy1s9zldkai/pmy1saqpz8yv.jpg",
+          "thumb": "gallery/photos/amy1s9zldkai/pmy1saqpz8yv-t.jpg",
+          "w": 1600,
+          "h": 900,
+          "caption": {
+            "en": "5",
+            "bn": "৫"
+          }
+        },
+        {
+          "id": "pmy1saqtr0yi",
+          "src": "gallery/photos/amy1s9zldkai/pmy1saqtr0yi.jpg",
+          "thumb": "gallery/photos/amy1s9zldkai/pmy1saqtr0yi-t.jpg",
+          "w": 1600,
+          "h": 900,
+          "caption": {
+            "en": "6",
+            "bn": "৬"
+          }
+        },
+        {
+          "id": "pmy1saqxnu1y",
+          "src": "gallery/photos/amy1s9zldkai/pmy1saqxnu1y.jpg",
+          "thumb": "gallery/photos/amy1s9zldkai/pmy1saqxnu1y-t.jpg",
+          "w": 1600,
+          "h": 900,
+          "caption": {
+            "en": "7",
+            "bn": "৭"
+          }
+        }
+      ]
+    },
+    {
       "id": "amy1rq0juxhg",
       "title": {
         "en": "Annual Examination 2026, Admission Test 2027, and Book Distribution Festival 2027",
