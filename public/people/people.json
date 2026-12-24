@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "teachers": [
     {
       "id": "p01",
@@ -157,9 +157,9 @@
       },
       "subject": {
         "bn": "আইসিটি",
-        "en": "ICT"
+        "en": "তথ্য ও যোগাযোগ প্রযুক্তি"
       },
-      "photo": "people/photos/p13-my053xo2.jpg"
+      "photo": ""
     }
   ],
   "staff": [
