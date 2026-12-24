@@ -7,7 +7,10 @@ import Beta from '../Beta.jsx'
 // Admin shell: sidebar navigation, top bar (page title, language, account menu).
 function navGroups(t) {
   return [
-    { label: t('overview'), items: [{ id: 'dashboard', icon: 'dashboard', label: t('dashboard') }] },
+    { label: t('overview'), items: [
+      { id: 'dashboard', icon: 'dashboard', label: t('dashboard') },
+      { id: 'reports', icon: 'chart', label: t('reportsNav'), beta: true },
+    ] },
     { label: t('results'), items: [{ id: 'results', icon: 'folder', label: t('allResultsNav') }] },
     { label: t('content'), items: [
       { id: 'people', icon: 'people', label: t('people') },

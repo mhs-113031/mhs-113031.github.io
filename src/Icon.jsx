@@ -7,7 +7,7 @@ import {
   Construction, Upload, Download, Plus, Globe, Settings, LayoutDashboard, Camera, ChevronDown, ChevronRight, ChevronsLeft,
   ChevronsRight, LogOut, Menu, X, Copy, CalendarDays, UserRound, Pencil, Trash2, Search, Columns3,
   EllipsisVertical, EyeOff, Bold, Italic, Underline, Strikethrough, Heading2, Heading3, List, ListOrdered, TextQuote,
-  Undo2, Redo2, Unlink, ImageIcon,
+  Undo2, Redo2, Unlink, ImageIcon, ChartColumn,
 } from 'lucide-react'
 
 const ICONS = {
@@ -17,7 +17,7 @@ const ICONS = {
   refresh: RefreshCw, trophy: Trophy, info: Info, file: FileText, print: Printer, link: Link,
   warning: TriangleAlert, eye: Eye, back: ArrowLeft, next: ArrowRight, up: ArrowUp, down: ArrowDown,
   external: ExternalLink, check: Check, folder: FolderOpen, lock: Lock, construction: Construction,
-  upload: Upload, download: Download, plus: Plus, globe: Globe, settings: Settings, dashboard: LayoutDashboard,
+  upload: Upload, download: Download, plus: Plus, globe: Globe, settings: Settings, dashboard: LayoutDashboard, chart: ChartColumn,
   camera: Camera, caret: ChevronDown, chevron: ChevronRight, collapse: ChevronsLeft, expand: ChevronsRight, signout: LogOut,
   menu: Menu, close: X, copy: Copy, calendar: CalendarDays, user: UserRound,
   edit: Pencil, trash: Trash2, search: Search, columns: Columns3,

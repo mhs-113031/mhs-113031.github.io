@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { SCHOOL, RESULTS, PEOPLE } from './config.js'
+import { trackView, trackLookup } from './pageStats.js'
 import ResultPage from './ResultPage.jsx'
 import ResultsIndex from './ResultsIndex.jsx'
 import People from './People.jsx'
@@ -242,6 +243,14 @@ export default function App() {
   // Publish times from the admin panel's Settings are already applied to RESULTS (settings.js).
   const results = RESULTS
   const active = RESULTS.find((r) => r.id === route.tab)
+
+  // Admin reports: the page name only. On a result page the rest of the address is a roll
+  // number, which is never sent (trackLookup counts that a lookup happened).
+  useEffect(() => {
+    const isResult = RESULTS.some((r) => r.id === route.tab)
+    trackView(route.tab || 'home', route.tab === 'blog' ? route.roll : '', lang)
+    if (isResult) trackLookup(route.tab, route.roll)
+  }, [route.tab, route.roll, lang]) // a language switch is not a new view (trackView skips repeats)
 
   useEffect(() => {
     if (!showMenu) return

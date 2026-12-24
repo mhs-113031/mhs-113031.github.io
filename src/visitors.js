@@ -13,7 +13,7 @@ import { GITHUB, VISITORS_DB } from './config.js'
 
 const PLUS_ONE = JSON.stringify({ '.sv': { increment: 1 } })
 // Only the real site counts; localhost shows the numbers without adding to them.
-const COUNTS = window.location.hostname === GITHUB.repo
+export const COUNTS = window.location.hostname === GITHUB.repo
 
 async function call(path, options) {
   const res = await fetch(`${VISITORS_DB}/${path}.json`, { referrerPolicy: 'no-referrer', cache: 'no-store', ...options })
@@ -27,7 +27,7 @@ const get = (store, key) => { try { return window[store].getItem(key) } catch { 
 const set = (store, key, v) => { try { window[store].setItem(key, v) } catch { /* storage blocked */ } }
 
 // Phone clocks can be wrong, and everyone must agree on the minute: use the web server's clock.
-async function clockOffset() {
+export async function clockOffset() {
   try {
     const res = await fetch('./settings.json', { method: 'HEAD', cache: 'no-store' })
     const server = Date.parse(res.headers.get('date'))
