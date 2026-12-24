@@ -342,6 +342,7 @@ function PostList({ posts, onDelete, limit }) {
     <ul className="cm-posts">
       {shown.map((p) => (
         <li key={`${p.st}-${p.id}`} className={`cm-post ${p.st}`}>
+          {p.cover ? <img className="cm-post-thumb" src={`./${p.cover}`} alt="" loading="lazy" /> : <span className="cm-post-thumb empty" aria-hidden><Icon name="file" /></span>}
           <div className="cm-post-main">
             <span className={`cm-badge ${p.st}`}>{s(STATUS[p.st])}</span>
             <b>{p.title}</b>
@@ -398,12 +399,13 @@ function Overview({ profile, posts }) {
           <h3>{s('ctaTitle')}</h3>
           <p>{s('ctaText')}</p>
         </div>
-        <a className="btn btn-light" href="#account/write"><Icon name="edit" /> {s('writePost')}</a>
+        <a className="btn btn-green" href="#account/write"><Icon name="edit" /> {s('writePost')}</a>
+        <img className="cm-cta-art" src="./blog/presets/ideas.svg" alt="" />
       </section>
       <div className="cm-stats">
         {[['published', 'statPublished', 'check'], ['pending', 'statWaiting', 'waiting'], ['rejected', 'statBack', 'help']].map(([st, k, icon]) => (
           <a key={st} className={`card cm-stat ${st}`} href="#account/posts">
-            <Icon name={icon} /><b>{posts ? num(count(st)) : '–'}</b><small>{s(k)}</small>
+            <span className="cm-stat-ic"><Icon name={icon} /></span><span><b>{posts ? num(count(st)) : '–'}</b><small>{s(k)}</small></span>
           </a>
         ))}
       </div>
@@ -579,7 +581,8 @@ export function Account({ sub = '' }) {
     ...(profile.verified ? [['write', 'tabWrite', 'edit', '#account/write']] : []), ['settings', 'tabSettings', 'settings', '#account/settings']]
 
   return (
-    <div className="info-page cm-narrow cm-dash">
+    <div className="cm-dash">
+      <aside className="cm-side">
       <section className="cm-me">
         <span className="cm-avatar" aria-hidden>{profile.name.charAt(0)}</span>
         <div className="cm-me-text">
@@ -597,12 +600,15 @@ export function Account({ sub = '' }) {
           <a key={id} href={href} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => setFlash('')}><Icon name={icon} /> <span>{s(k)}</span></a>
         ))}
       </nav>
+      </aside>
+      <div className="cm-main">
       {flash && <p className="alert ok" role="status"><Icon name="check" /> {flash}</p>}
       {postsError && <p className="alert bad">{postsError}</p>}
       {tab === 'overview' && <Overview profile={profile} posts={posts} />}
       {tab === 'posts' && <Posts profile={profile} posts={posts} onDelete={onDelete} />}
       {tab === 'write' && <Write key={editId || 'new'} session={session} profile={profile} posts={posts} editId={editId} onSaved={saved} />}
       {tab === 'settings' && <Settings profile={profile} />}
+      </div>
     </div>
   )
 }
