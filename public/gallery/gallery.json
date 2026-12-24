@@ -1,6 +1,38 @@
 {
   "albums": [
     {
+      "id": "amy1sfmtl47a",
+      "title": {
+        "en": "Nounkori-2026",
+        "bn": "নতুন কুড়ি-২০২৬"
+      },
+      "date": "2026-12-24",
+      "photos": [
+        {
+          "id": "pmy1sg6yot3b",
+          "src": "gallery/photos/amy1sfmtl47a/pmy1sg6yot3b.jpg",
+          "thumb": "gallery/photos/amy1sfmtl47a/pmy1sg6yot3b-t.jpg",
+          "w": 1600,
+          "h": 900,
+          "caption": {
+            "en": "",
+            "bn": ""
+          }
+        },
+        {
+          "id": "pmy1sg73b87a",
+          "src": "gallery/photos/amy1sfmtl47a/pmy1sg73b87a.jpg",
+          "thumb": "gallery/photos/amy1sfmtl47a/pmy1sg73b87a-t.jpg",
+          "w": 1600,
+          "h": 900,
+          "caption": {
+            "en": "",
+            "bn": ""
+          }
+        }
+      ]
+    },
+    {
       "id": "amy1s9zldkai",
       "title": {
         "en": "Annual Examination-2026",
