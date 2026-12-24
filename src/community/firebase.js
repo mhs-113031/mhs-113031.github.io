@@ -41,7 +41,8 @@ async function authCall(action, body) {
   let res
   try {
     res = await fetch(`${AUTH}:${action}?key=${KEY}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), referrerPolicy: 'no-referrer',
+      // Sends the normal Referer (the site address, never the #page): an API key limited to this site needs it.
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     })
   } catch { throw new FbError('NETWORK', 'No internet connection. Try again.') }
   const json = await res.json().catch(() => ({}))
@@ -182,6 +183,8 @@ export async function deleteOwnAccount(store) {
     [`students/${s.uid}`]: null,
     ...(name ? { [`usernames/${name}`]: null } : {}),
   } })
-  await authCall('delete', { idToken: await store.token() })
+  // The profile and username are gone now. If Firebase refuses to delete the bare login (for example
+  // CREDENTIAL_TOO_OLD_LOGIN_AGAIN after a long time logged in), it is left unused: log out anyway.
+  try { await authCall('delete', { idToken: await store.token() }) } catch { /* empty login stays */ }
   store.set(null)
 }
