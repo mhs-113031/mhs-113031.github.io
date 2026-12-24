@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { SCHOOL, RESULTS, PEOPLE } from './config.js'
 import ResultPage from './ResultPage.jsx'
 import ResultsIndex from './ResultsIndex.jsx'
@@ -10,6 +10,16 @@ import { useNotices, formatNoticeDate } from './useNotices.js'
 import { LANGS, LangContext, initialLang, makeT } from './i18n.js'
 import Icon from './Icon.jsx'
 import Visitors from './Visitors.jsx'
+import Beta from './Beta.jsx'
+import { useSession } from './community/session.js'
+
+// Loaded only when opened, so result pages stay as small and fast as before.
+const Gallery = lazy(() => import('./Gallery.jsx'))
+const Blog = lazy(() => import('./community/Blog.jsx'))
+const Login = lazy(() => import('./community/Account.jsx').then((m) => ({ default: m.Login })))
+const Signup = lazy(() => import('./community/Account.jsx').then((m) => ({ default: m.Signup })))
+const Account = lazy(() => import('./community/Account.jsx').then((m) => ({ default: m.Account })))
+const Loading = () => <section className="card" aria-busy="true"><div className="skeleton h" /><div className="skeleton" /></section>
 
 const YEAR = new Date().getFullYear()
 
@@ -18,13 +28,16 @@ const FbIcon = () => (
 )
 
 // Plain pages (no roll in the address)
-const PAGES = ['contact', 'about', 'terms', 'privacy']
+const PAGES = ['contact', 'about', 'terms', 'privacy', 'login', 'signup']
+// Pages with a sub-page in the address: #gallery/<album>, #blog/<post>, #account/write
+const SUBPAGES = ['gallery', 'blog', 'account']
 
 // Routes: #home, #about, #terms, #privacy, #contact, #results (all results, by year), #admission, #admission/1003, #admission/6/12 (class/roll)
 function parseHash() {
   const [tab = '', ...rest] = decodeURIComponent(window.location.hash.replace(/^#\/?/, '')).split('/')
   const valid = RESULTS.some((r) => r.id === tab)
   if (PAGES.includes(tab) || tab === 'results' || PEOPLE.some((p) => p.id === tab)) return { tab, roll: '' }
+  if (SUBPAGES.includes(tab)) return { tab, roll: rest.join('/') }
   return { tab: valid ? tab : 'home', roll: valid ? rest.join('/') : '' }
 }
 
@@ -81,7 +94,7 @@ function MenuItems({ nodes, depth = 0, open, setOpen, current, onPick, flyout, l
         <a key={n.id} href={n.href} className={`${linkClass} ${current === n.id ? 'active' : ''}`}
           aria-current={current === n.id ? 'page' : undefined} onClick={onPick}
           onMouseEnter={flyout ? () => setOpen(open.slice(0, depth)) : undefined}>
-          <Icon name={n.icon} /> {n.label}
+          <Icon name={n.icon} /> {n.label}{n.beta && <Beta label={n.beta} />}
         </a>
       )
     }
@@ -109,7 +122,7 @@ function MenuItems({ nodes, depth = 0, open, setOpen, current, onPick, flyout, l
 
 // "Results ▾" and "People ▾" in the menu bar. The bar scrolls sideways on phones, so the list is
 // placed with position: fixed under the button instead of inside the bar.
-function NavDropdown({ label, items, current }) {
+function NavDropdown({ label, items, current, className = '' }) {
   const [pos, setPos] = useState(null)
   const [sub, setSub] = useState([])
   const btnRef = useRef(null)
@@ -146,7 +159,7 @@ function NavDropdown({ label, items, current }) {
   const active = items.some((i) => holds(i, current))
   return (
     <>
-      <button type="button" ref={btnRef} className={`nav-drop ${active ? 'active' : ''}`}
+      <button type="button" ref={btnRef} className={`nav-drop ${className} ${active ? 'active' : ''}`}
         aria-haspopup="true" aria-expanded={open} onClick={toggle}>
         {label} <Icon name="caret" className="caret" />
       </button>
@@ -213,6 +226,7 @@ export default function App() {
   const i18n = useMemo(() => makeT(lang), [lang])
   const { t, pick } = i18n
   const notices = useNotices()
+  const session = useSession()
 
   const setLang = (code) => {
     setLangState(code)
@@ -245,7 +259,12 @@ export default function App() {
   // Menu order (public site): Home · Results ▾ · People ▾ · Contact
   const resultItems = resultTree(pick, t('allResults'))
   const contact = { href: '#contact', id: 'contact', label: t('contact') }
-  const about = { href: '#about', id: 'about', label: t('about') }
+  const more = [
+    { id: 'about', href: '#about', label: t('about'), icon: 'school' },
+    { id: 'gallery', href: '#gallery', label: t('gallery'), icon: 'camera', beta: t('beta') },
+    { id: 'blog', href: '#blog', label: t('blog'), icon: 'edit', beta: t('beta') },
+  ]
+  const me = session ? { href: '#account', id: 'account', label: t('account') } : { href: '#login', id: 'login', label: t('login') }
   const people = PEOPLE.map((p) => ({ ...p, href: `#${p.id}`, label: t(p.id) }))
   const peoplePage = PEOPLE.some((p) => p.id === route.tab)
 
@@ -253,7 +272,7 @@ export default function App() {
     document.documentElement.lang = lang
     const title = active ? `${pick(active.label)} — ${pick(SCHOOL.name)}`
       : route.tab === 'results' ? `${t('allResults')} — ${pick(SCHOOL.name)}`
-        : PAGES.includes(route.tab) || peoplePage ? `${t(route.tab)} — ${pick(SCHOOL.name)}` : pick(SCHOOL.name)
+        : PAGES.includes(route.tab) || SUBPAGES.includes(route.tab) || peoplePage ? `${t(route.tab)} — ${pick(SCHOOL.name)}` : pick(SCHOOL.name)
     // "Dev | …" on the dev server (npm run dev), so it isn't confused with the live site.
     document.title = import.meta.env.DEV ? `Dev | ${title}` : title
   }, [lang, active, pick, route.tab, t, peoplePage])
@@ -279,6 +298,8 @@ export default function App() {
               </div>
             </a>
             <div className="header-tools">
+              <a className={`me-link no-print ${['account', 'login', 'signup'].includes(route.tab) ? 'active' : ''}`} href={me.href}
+                aria-label={me.label} title={`${me.label} (${t('beta')})`}><Icon name="user" /></a>
               <LangSwitch lang={lang} setLang={setLang} />
               <button type="button" className={`burger no-print ${navHidden ? 'show' : ''}`}
                 aria-label={t('menu')} aria-expanded={showMenu} aria-controls="burger-menu"
@@ -296,8 +317,13 @@ export default function App() {
                     <a key={l.id} href={l.href} className={`sub ${route.tab === l.id ? 'active' : ''}`}
                       onClick={() => setMenuOpen(false)}><Icon name={l.icon} /> {l.label}</a>
                   ))}
-                  <a href={about.href} className={`sep ${route.tab === about.id ? 'active' : ''}`}
-                    onClick={() => setMenuOpen(false)}>{about.label}</a>
+                  <div className="burger-group">{t('more')}</div>
+                  {more.map((l) => (
+                    <a key={l.id} href={l.href} className={`sub ${route.tab === l.id ? 'active' : ''}`}
+                      onClick={() => setMenuOpen(false)}><Icon name={l.icon} /> {l.label}{l.beta && <Beta label={l.beta} />}</a>
+                  ))}
+                  <a href={me.href} className={`sep ${route.tab === me.id ? 'active' : ''}`}
+                    onClick={() => setMenuOpen(false)}>{me.label}<Beta label={t('beta')} /></a>
                   <a href={contact.href} className={route.tab === contact.id ? 'active' : ''}
                     onClick={() => setMenuOpen(false)}>{contact.label}</a>
                 </div>
@@ -310,7 +336,7 @@ export default function App() {
             <a href={home.href} className={route.tab === home.id ? 'active' : ''}>{home.label}</a>
             <NavDropdown label={t('results')} items={resultItems} current={route.tab} />
             <NavDropdown label={t('people')} items={people} current={route.tab} />
-            <a href={about.href} className={`nav-about ${route.tab === about.id ? 'active' : ''}`}>{about.label}</a>
+            <NavDropdown label={t('more')} items={more} current={route.tab} className="nav-more" />
             <a href={contact.href} className={route.tab === contact.id ? 'active' : ''}>{contact.label}</a>
           </div>
         </nav>
@@ -323,6 +349,13 @@ export default function App() {
               : route.tab === 'about' ? <About />
               : route.tab === 'terms' ? <Terms />
               : route.tab === 'privacy' ? <Privacy />
+              : ['gallery', 'blog', 'login', 'signup', 'account'].includes(route.tab) ? (
+                <Suspense fallback={<Loading />}>
+                  {route.tab === 'gallery' ? <Gallery key={route.roll} album={route.roll} />
+                    : route.tab === 'blog' ? <Blog key={route.roll} post={route.roll} />
+                      : route.tab === 'login' ? <Login /> : route.tab === 'signup' ? <Signup /> : <Account sub={route.roll} />}
+                </Suspense>
+              )
               : peoplePage ? <People page={route.tab} />
                 : <Home results={results} notices={notices || []} formatDate={(d) => formatNoticeDate(d, lang)} />}
         </main>
@@ -336,6 +369,8 @@ export default function App() {
             <Visitors />
             <div className="footer-links">
               <a href="#about">{t('about')}</a>
+              <a href="#gallery">{t('gallery')}</a>
+              <a href="#blog">{t('blog')}</a>
               <a href="#contact">{t('contact')}</a>
               <a href="#terms">{t('terms')}</a>
               <a href="#privacy">{t('privacy')}</a>

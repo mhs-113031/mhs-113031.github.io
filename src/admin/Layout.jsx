@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { SCHOOL, RESULTS } from '../config.js'
 import { useAdminT } from './adminI18n.js'
 import Icon from '../Icon.jsx'
+import Beta from '../Beta.jsx'
 
 // Admin shell: sidebar navigation, top bar (page title, language, account menu).
 function navGroups(t) {
@@ -12,6 +13,11 @@ function navGroups(t) {
       { id: 'people', icon: 'people', label: t('people') },
       { id: 'notices', icon: 'notices', label: t('notices') },
       { id: 'pages', icon: 'file', label: t('pagesNav') },
+      { id: 'gallery', icon: 'camera', label: t('galleryNav'), beta: true },
+    ] },
+    { label: t('community'), items: [
+      { id: 'students', icon: 'students', label: t('studentsNav'), beta: true },
+      { id: 'blog', icon: 'edit', label: t('blogNav'), beta: true },
     ] },
     { label: t('system'), items: [{ id: 'settings', icon: 'settings', label: t('settings') }] },
   ]
@@ -102,7 +108,7 @@ export default function Layout({ tab, onTab, login, onSignOut, lang, setLang, ch
                   aria-current={tab === i.id ? 'page' : undefined}
                   onClick={(e) => { e.preventDefault(); onTab(i.id); setMobileOpen(false) }}>
                   <span className="ad-ico" aria-hidden><Icon name={i.icon} /></span>
-                  <span className="ad-label">{i.label}</span>
+                  <span className="ad-label">{i.label}{i.beta && <Beta />}</span>
                 </a>
               ))}
             </div>

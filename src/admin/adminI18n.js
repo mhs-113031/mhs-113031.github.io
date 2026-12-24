@@ -4,7 +4,7 @@ import { createContext, useContext } from 'react'
 const STRINGS = {
   en: {
     adminPanel: 'Admin panel', dashboard: 'Dashboard', overview: 'Overview', results: 'Results', content: 'Content',
-    system: 'System', people: 'Teachers & Staff', notices: 'Notices', pagesNav: 'Pages', settings: 'Settings', viewSite: 'View site',
+    system: 'System', people: 'Teachers & Staff', notices: 'Notices', pagesNav: 'Pages', galleryNav: 'Gallery', community: 'Community', studentsNav: 'Students', blogNav: 'Blog', settings: 'Settings', viewSite: 'View site',
     signOut: 'Sign out', signedInAs: 'Signed in as', menu: 'Menu', collapse: 'Collapse sidebar', expand: 'Expand sidebar',
     welcome: 'Welcome back', welcomeSub: 'Here is what is on the website right now.',
     live: 'Live', notUploaded: 'Not uploaded', students: '{n} students', opensAt: 'Opens {date}', openNow: 'Open now',
@@ -19,7 +19,7 @@ const STRINGS = {
   },
   bn: {
     adminPanel: 'অ্যাডমিন প্যানেল', dashboard: 'ড্যাশবোর্ড', overview: 'সারসংক্ষেপ', results: 'ফলাফল', content: 'কনটেন্ট',
-    system: 'সিস্টেম', people: 'শিক্ষক ও কর্মচারী', notices: 'নোটিশ', pagesNav: 'পেজ', settings: 'সেটিংস', viewSite: 'ওয়েবসাইট দেখুন',
+    system: 'সিস্টেম', people: 'শিক্ষক ও কর্মচারী', notices: 'নোটিশ', pagesNav: 'পেজ', galleryNav: 'গ্যালারি', community: 'কমিউনিটি', studentsNav: 'শিক্ষার্থী', blogNav: 'ব্লগ', settings: 'সেটিংস', viewSite: 'ওয়েবসাইট দেখুন',
     signOut: 'সাইন আউট', signedInAs: 'সাইন ইন করেছেন', menu: 'মেনু', collapse: 'সাইডবার ছোট করুন', expand: 'সাইডবার বড় করুন',
     welcome: 'স্বাগতম', welcomeSub: 'ওয়েবসাইটে এখন যা আছে তার সারসংক্ষেপ।',
     live: 'চালু', notUploaded: 'আপলোড হয়নি', students: '{n} জন শিক্ষার্থী', opensAt: '{date} প্রকাশ', openNow: 'এখন উন্মুক্ত',

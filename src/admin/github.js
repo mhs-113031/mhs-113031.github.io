@@ -134,3 +134,32 @@ export const NOTICES_PATH = 'public/notices.json'
 
 export const actionsUrl = `https://github.com/${GITHUB.owner}/${GITHUB.repo}/actions`
 export const tokenUrl = 'https://github.com/settings/personal-access-tokens/new'
+
+// Several file changes as ONE commit (one website update), via the Git Data API.
+// changes: [{ path, base64 }] to add or replace, [{ path, delete: true }] to remove.
+// Retries on top of newer commits made meanwhile (another admin save).
+export async function commitFiles(changes, message) {
+  const blobs = await Promise.all(changes.map(async (c) => (c.delete ? null
+    : (await gh(`${repoPath}/git/blobs`, { method: 'POST', body: { content: c.base64, encoding: 'base64' } })).sha)))
+  for (let attempt = 0; ; attempt++) {
+    const ref = await gh(`${repoPath}/git/ref/heads/${GITHUB.branch}`)
+    const head = ref.object.sha
+    const commit = await gh(`${repoPath}/git/commits/${head}`)
+    const tree = await gh(`${repoPath}/git/trees`, {
+      method: 'POST',
+      body: {
+        base_tree: commit.tree.sha,
+        tree: changes.map((c, i) => ({ path: c.path, mode: '100644', type: 'blob', sha: c.delete ? null : blobs[i] })),
+      },
+    })
+    const next = await gh(`${repoPath}/git/commits`, { method: 'POST', body: { message, tree: tree.sha, parents: [head] } })
+    try {
+      await gh(`${repoPath}/git/refs/heads/${GITHUB.branch}`, { method: 'PATCH', body: { sha: next.sha, force: false } })
+      return { commit: next.sha }
+    } catch (e) {
+      if (e.status !== 422 || attempt >= 2) throw e // 422: main moved on; build again on top of it
+    }
+  }
+}
+
+export const jsonBase64 = (data) => encodeBase64(JSON.stringify(data, null, 2) + '\n')

@@ -32,6 +32,15 @@ export const GITHUB = {
 // at the end). It is public, not a secret. Leave '' to turn the counter off.
 export const VISITORS_DB = 'https://mhs-arbs23-default-rtdb.asia-southeast1.firebasedatabase.app'
 
+// Student accounts and the blog (src/community/): the same Firebase project's Web API key
+// (Firebase console → Project settings → General → Your apps → Web app → apiKey). It is public,
+// not a secret: the database security rules (database.rules.json) decide who can read and write.
+// Leave '' to turn accounts and the blog off (their pages then say "not open yet").
+export const FIREBASE = {
+  apiKey: '',
+  db: VISITORS_DB,
+}
+
 // The 2026 result pages, used only until the admin panel saves the result list
 // (public/results/catalog.json, see results.js), which then lists every result year by year.
 // Their publish times come from public/settings.json until then.

@@ -1,0 +1,35 @@
+/* Photo gallery (Gallery.jsx) */
+.g-back { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; color: var(--green); text-decoration: none; justify-self: start; }
+.g-album-head h2 { margin: 0; }
+.g-album-head p { margin: .2rem 0 0; }
+.g-albums, .g-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.g-albums { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.g-grid { grid-template-columns: repeat(auto-fill, minmax(min(46%, 170px), 1fr)); gap: .5rem; }
+.g-album { display: grid; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+  box-shadow: var(--shadow); text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.g-album:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(16, 40, 30, .12); }
+.g-album img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--green-soft); }
+.g-album-text { display: grid; padding: .7rem .9rem .85rem; gap: .1rem; }
+.g-album-text small { color: var(--muted); }
+button.g-thumb { all: unset; display: block; width: 100%; aspect-ratio: 1; border-radius: 10px; overflow: hidden; cursor: zoom-in;
+  background: var(--green-soft); box-shadow: var(--shadow); }
+button.g-thumb:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+.g-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s; }
+.g-thumb:hover img { transform: scale(1.04); }
+
+/* Full-screen viewer */
+.gv { position: fixed; inset: 0; z-index: 100; background: rgba(8, 14, 11, .94); display: flex; align-items: center; justify-content: center; outline: none; }
+.gv-fig { margin: 0; display: grid; gap: .6rem; justify-items: center; max-width: 100vw; padding: 3.5rem .5rem 1rem; }
+.gv-fig img { max-width: min(100vw - 1rem, 1600px); max-height: calc(100dvh - 7.5rem); width: auto; height: auto; object-fit: contain; border-radius: 6px; }
+.gv-fig figcaption { color: #fff; text-align: center; display: grid; gap: .15rem; padding: 0 1rem; max-width: 46rem; }
+.gv-fig figcaption small { opacity: .7; }
+button.gv-btn { position: absolute; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .14); border: 0; color: #fff; font-size: 1.3rem; box-shadow: none; }
+button.gv-btn:hover { background: rgba(255, 255, 255, .26); }
+.gv-close { top: .7rem; right: .7rem; }
+.gv-prev { left: .6rem; top: 50%; transform: translateY(-50%); }
+.gv-next { right: .6rem; top: 50%; transform: translateY(-50%); }
+@media (max-width: 640px) {
+  .gv-prev, .gv-next { top: auto; bottom: .8rem; transform: none; }
+  .gv-fig { padding-bottom: 4.2rem; }
+}

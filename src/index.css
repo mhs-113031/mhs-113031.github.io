@@ -774,3 +774,15 @@ button.rstat:hover { border-color: var(--green); background: #fff; }
   padding-top: .6rem; border-top: 1px solid rgba(255,255,255,.15); }
 /* Small phones: About Us stays in the ☰ menu and the footer, so Contact still fits in the top bar */
 @media (max-width: 479px) { .main-nav .nav-about { display: none; } }
+
+/* Student account link in the header (next to the language switch) */
+.me-link { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; color: #fff;
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35); font-size: 1.05rem; text-decoration: none; }
+.me-link:hover, .me-link.active { background: rgba(255,255,255,.28); }
+
+/* "Beta" tag on new features (Beta.jsx) */
+.beta-tag { display: inline-block; vertical-align: middle; margin-left: .4rem; padding: .05rem .45rem; border-radius: 99px;
+  background: #f2b705; color: #3d2c00; font-size: .68rem; font-weight: 800; letter-spacing: .03em; line-height: 1.5; text-transform: uppercase; white-space: nowrap; }
+h2 .beta-tag { font-size: .75rem; vertical-align: .35em; }
+/* Very small phones: "More" (About, Gallery, Blog) stays in the phone menu and the footer. */
+@media (max-width: 359px) { .main-nav .nav-more { display: none; } }

@@ -1,0 +1,35 @@
+/* Admin: photo gallery editor */
+.ge { display: grid; gap: 1rem; padding-bottom: 4.5rem; }
+.ge-albums, .ge-photos { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.ge-album { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: .9rem; align-items: center; padding: .75rem; }
+button.ge-cover { width: 96px; height: 72px; padding: 0; border-radius: 10px; overflow: hidden; background: var(--green-soft); border: 0;
+  color: var(--green); display: grid; place-items: center; font-size: 1.6rem; box-shadow: none; }
+.ge-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ge-album-text { display: grid; min-width: 0; }
+.ge-album-text b { overflow-wrap: anywhere; }
+.ge-back { display: inline-flex; align-items: center; gap: .35rem; justify-self: start; text-decoration: none; }
+.ge-fields { display: grid; gap: .85rem; }
+.ge-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.ge-pair label, .ge-date { display: grid; gap: .25rem; }
+.ge-pair small, .ge-date small { color: var(--muted); font-weight: 600; font-size: .75rem; }
+.ge-pair input, .ge-date input { width: 100%; box-sizing: border-box; font: inherit; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.ge-date { max-width: 14rem; }
+label.ge-add { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; padding: .7rem 1.15rem; border-radius: 10px; cursor: pointer;
+  background: var(--green); color: #fff; border: 1px solid var(--green); }
+label.ge-add:hover { background: var(--green-dark); }
+label.ge-add:focus-within { outline: 3px solid rgba(0,105,76,.35); outline-offset: 2px; }
+label.ge-add.disabled { opacity: .55; pointer-events: none; }
+.ge-photos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.ge-photo { display: grid; gap: .6rem; padding: .7rem; align-content: start; }
+.ge-photo .ge-pair { grid-template-columns: 1fr; gap: .4rem; }
+.ge-photo .pe-sec-btns { flex-wrap: wrap; }
+.ge-photo-img { position: relative; border-radius: 10px; overflow: hidden; background: var(--green-soft); aspect-ratio: 4 / 3; }
+.ge-photo-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ge-tag { position: absolute; top: .4rem; left: .4rem; background: var(--green); color: #fff; font-size: .72rem; font-weight: 700; padding: .1rem .5rem; border-radius: 99px; }
+.ge-tag.new { left: auto; right: .4rem; background: var(--amber); }
+@media (max-width: 720px) {
+  .ge-pair { grid-template-columns: 1fr; }
+  .ge-album { grid-template-columns: 72px minmax(0, 1fr); }
+  button.ge-cover { width: 72px; height: 56px; }
+  .ge-album .pe-sec-btns { grid-column: 1 / -1; justify-content: flex-end; }
+}

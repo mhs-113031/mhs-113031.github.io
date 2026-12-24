@@ -9,6 +9,9 @@ import Dashboard from './Dashboard.jsx'
 import { AdminLang, makeAdminT, initialAdminLang, ADMIN_LANG_KEY } from './adminI18n.js'
 import NoticesEditor from './NoticesEditor.jsx'
 import PagesEditor from './PagesEditor.jsx'
+import GalleryEditor from './GalleryEditor.jsx'
+import StudentsView from './StudentsView.jsx'
+import BlogAdmin from './BlogAdmin.jsx'
 import ResultEditor from './ResultEditor.jsx'
 import ResultsManager from './ResultsManager.jsx'
 import { getToken, setToken, clearToken, verifyAccess, tokenUrl, GitHubError } from './github.js'
@@ -68,8 +71,8 @@ function SignIn({ onSignedIn }) {
 /* ---------------- Shell ---------------- */
 
 // Pages: #dashboard, #results (list; #results/edit/<id> opens a result's details), #result/<id>
-// (one result's editor), #people, #notices, #pages, #settings. Old links like #exam open #result/exam.
-const TABS = ['dashboard', 'results', 'people', 'notices', 'pages', 'settings']
+// (one result's editor), #people, #notices, #pages, #gallery, #students, #blog, #settings. Old links like #exam open #result/exam.
+const TABS = ['dashboard', 'results', 'people', 'notices', 'pages', 'gallery', 'students', 'blog', 'settings']
 function tabFromHash() {
   const h = decodeURIComponent(window.location.hash.replace(/^#/, ''))
   if (h.startsWith('results/')) return 'results'
@@ -148,6 +151,9 @@ export default function Admin() {
           : tab === 'settings' ? <SettingsView />
             : tab === 'notices' ? <NoticesEditor />
             : tab === 'pages' ? <PagesEditor />
+            : tab === 'gallery' ? <GalleryEditor />
+            : tab === 'students' ? <StudentsView />
+            : tab === 'blog' ? <BlogAdmin />
               : tab === 'people' ? <PeopleView />
                 : tab === 'results' ? <ResultsManager onChange={bump} />
                   : <ResultEditor key={tab} config={RESULTS.find((r) => `result/${r.id}` === tab)} />}

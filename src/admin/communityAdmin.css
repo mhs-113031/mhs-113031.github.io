@@ -1,0 +1,28 @@
+/* Admin: Students and Blog pages */
+.st-tools { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.st-tools input[type="search"] { flex: 1 1 14rem; max-width: 22rem; font: inherit; padding: .55rem .8rem; border: 1px solid var(--line); border-radius: 10px; }
+.st-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.st-item { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; padding: .8rem 1rem; }
+.st-main { display: grid; gap: .1rem; min-width: 0; flex: 1 1 16rem; }
+.st-main b { overflow-wrap: anywhere; }
+.st-main small { overflow-wrap: anywhere; }
+.st-badge { justify-self: start; font-size: .72rem; font-weight: 700; padding: .08rem .5rem; border-radius: 99px; }
+.st-badge.ok { background: var(--green-soft); color: var(--green-dark); }
+.st-badge.wait { background: var(--amber-soft); color: #6e4000; }
+.st-item .pe-sec-btns { flex-wrap: wrap; align-items: center; }
+.fb-signin { max-width: 30rem; justify-self: center; display: grid; gap: .5rem; }
+.fb-signin h2 { margin: 0; }
+.fb-foot { display: flex; gap: .6rem; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.ba-h { margin: 0; overflow-wrap: anywhere; }
+.ba-wide { max-width: none !important; }
+.ge-date textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 10px; line-height: 1.6; resize: vertical; }
+.ba-actions { justify-content: flex-end; flex-wrap: wrap; }
+.ba-cover { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
+.ba-cover img { width: 140px; height: 96px; object-fit: cover; border-radius: 10px; }
+label.ge-add.secondary-like { background: #fff; color: var(--green); }
+label.ge-add.secondary-like:hover { background: var(--green-soft); }
+.ba-review { display: grid; gap: .6rem; }
+.ba-review h3 { margin: 0; overflow-wrap: anywhere; }
+.ba-review header p { margin: .3rem 0 0; }
+.ba-text { max-height: 22rem; overflow: auto; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 10px; background: #fafcfb; overflow-wrap: anywhere; }
+.ba-text p { margin: 0 0 .6rem; line-height: 1.6; }
