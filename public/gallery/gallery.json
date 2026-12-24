@@ -1,6 +1,71 @@
 {
   "albums": [
     {
+      "id": "amy1sov5cczp",
+      "title": {
+        "en": "Tree Plantation Campaign 2026",
+        "bn": "বৃক্ষ রোপণ অভিযান ২০২৬"
+      },
+      "date": "2026-12-24",
+      "photos": [
+        {
+          "id": "pmy1sph6d8xj",
+          "src": "gallery/photos/amy1sov5cczp/pmy1sph6d8xj.jpg",
+          "thumb": "gallery/photos/amy1sov5cczp/pmy1sph6d8xj-t.jpg",
+          "w": 1600,
+          "h": 900,
+          "caption": {
+            "en": "1",
+            "bn": "১"
+          }
+        },
+        {
+          "id": "pmy1spglhwzb",
+          "src": "gallery/photos/amy1sov5cczp/pmy1spglhwzb.jpg",
+          "thumb": "gallery/photos/amy1sov5cczp/pmy1spglhwzb-t.jpg",
+          "w": 1600,
+          "h": 946,
+          "caption": {
+            "en": "2",
+            "bn": "২"
+          }
+        },
+        {
+          "id": "pmy1spgtndxe",
+          "src": "gallery/photos/amy1sov5cczp/pmy1spgtndxe.jpg",
+          "thumb": "gallery/photos/amy1sov5cczp/pmy1spgtndxe-t.jpg",
+          "w": 1600,
+          "h": 900,
+          "caption": {
+            "en": "3",
+            "bn": "৩"
+          }
+        },
+        {
+          "id": "pmy1spgzoy2q",
+          "src": "gallery/photos/amy1sov5cczp/pmy1spgzoy2q.jpg",
+          "thumb": "gallery/photos/amy1sov5cczp/pmy1spgzoy2q-t.jpg",
+          "w": 1600,
+          "h": 900,
+          "caption": {
+            "en": "4",
+            "bn": "৪"
+          }
+        },
+        {
+          "id": "pmy1sphcoo6a",
+          "src": "gallery/photos/amy1sov5cczp/pmy1sphcoo6a.jpg",
+          "thumb": "gallery/photos/amy1sov5cczp/pmy1sphcoo6a-t.jpg",
+          "w": 1600,
+          "h": 900,
+          "caption": {
+            "en": "5",
+            "bn": "৫"
+          }
+        }
+      ]
+    },
+    {
       "id": "amy1sjmpcw66",
       "title": {
         "en": "World Teacher's Day-2026",
