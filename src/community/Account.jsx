@@ -95,12 +95,23 @@ function AuthCard({ mode, title, sub, children }) {
 
 /* ---------------- Login ---------------- */
 
+// A message for the login page after being logged out (e.g. the school removed the account).
+const NOTICE_KEY = 'mhs-login-notice'
+const readNotice = () => { try { return sessionStorage.getItem(NOTICE_KEY) || '' } catch { return '' } }
+function logOutWith(key) {
+  try { sessionStorage.setItem(NOTICE_KEY, key) } catch { /* storage blocked */ }
+  student.set(null)
+  go('#login')
+}
+
 export function Login() {
   const { s } = useS()
   const session = useSession()
   const [form, setForm] = useState({ login: '', password: '' })
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [notice] = useState(readNotice)
+  useEffect(() => { try { sessionStorage.removeItem(NOTICE_KEY) } catch { /* storage blocked */ } }, [])
   useEffect(() => { if (session) go('#account') }, [session])
   if (!ENABLED) return <AuthCard mode="login" title={s('welcomeBack')}><Off /></AuthCard>
 
@@ -121,7 +132,7 @@ export function Login() {
         <Field id="li-pw" label={s('password')}>
           <PasswordInput id="li-pw" autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
         </Field>
-        {err && <p className="alert bad" role="alert">{err}</p>}
+        {err ? <p className="alert bad" role="alert">{err}</p> : notice && <p className="alert bad" role="status">{s(notice)}</p>}
         <button type="submit" className="cm-primary" disabled={busy || !form.login || !form.password}>{busy ? s('loggingIn') : s('logIn')}</button>
         <details className="cm-help">
           <summary>{s('forgotQ')}</summary>
@@ -557,6 +568,8 @@ export function Account({ sub = '' }) {
   const [flash, setFlash] = useState('')
   const { posts, error: postsError, setPending } = usePosts(session?.uid, refresh)
   useEffect(() => { if (ENABLED && !session) go('#login') }, [session])
+  // The login works but the profile is gone (the school removed the account): log out, don't keep the login.
+  useEffect(() => { if (session && status === 'ready' && !profile) logOutWith('missingProfile') }, [session, status, profile])
   const [page, editId] = sub.split('/')
   const tab = ['posts', 'write', 'settings'].includes(page) ? page : 'overview'
 
@@ -564,6 +577,7 @@ export function Account({ sub = '' }) {
   if (!session) return null
   if (status === 'loading') return <section className="card cm-narrow" aria-busy="true"><div className="skeleton h" /><div className="skeleton" /></section>
   const logout = <button className="secondary cm-logout" onClick={() => student.set(null)}><Icon name="signout" /> <span>{s('logout')}</span></button>
+  if (status === 'ready' && !profile) return null // logging out (see above)
   if (status === 'error' || !profile) {
     return (
       <div className="info-page cm-narrow">

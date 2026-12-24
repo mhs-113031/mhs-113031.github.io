@@ -111,7 +111,11 @@ export default function Admin() {
   const bump = useCallback(() => setVersion((v) => v + 1), [])
   const setTab = (id) => {
     setTabState(id)
-    if (window.location.hash !== `#${id}`) window.history.replaceState(null, '', `#${id}`)
+    if (window.location.hash !== `#${id}`) {
+      window.history.replaceState(null, '', `#${id}`)
+      // replaceState fires no hashchange: tell pages with their own sub-pages (Reports → Report data).
+      window.dispatchEvent(new HashChangeEvent('hashchange'))
+    }
     window.scrollTo({ top: 0 })
   }
   useEffect(() => {
