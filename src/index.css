@@ -736,3 +736,41 @@ button.rstat:hover { border-color: var(--green); background: #fff; }
   .res-table td.view-col { display: none; }
   .res-table tr.empty-row td { flex: 1; text-align: center; }
 }
+
+/* ---------- About Us, Terms, Privacy (InfoPages.jsx) ---------- */
+.info-page { display: grid; gap: 1rem; }
+.info-hero-icon { width: 72px; height: 72px; flex: none; display: grid; place-items: center; border-radius: 50%;
+  background: rgba(255,255,255,.14); box-shadow: 0 0 0 6px rgba(255,255,255,.08); }
+.info-hero-icon .ic { width: 34px; height: 34px; }
+.info-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; margin: 0; }
+.info-facts div { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: .8rem 1rem; box-shadow: var(--shadow); }
+.info-facts dt { color: var(--muted); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.info-facts dd { margin: .2rem 0 0; font-size: 1.25rem; font-weight: 700; color: var(--ink); }
+.info-body { display: grid; gap: 1.25rem; padding: 1.5rem 1.6rem; line-height: 1.7; }
+.info-sec h3 { margin: 0 0 .4rem; font-size: 1.08rem; color: var(--green-dark); }
+.info-sec p { margin: 0 0 .55rem; }
+.info-sec p:last-child { margin-bottom: 0; }
+.info-sec ul { margin: .2rem 0 0; padding-left: 1.25rem; display: grid; gap: .3rem; }
+.info-sec li::marker { color: var(--green); }
+.info-offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .75rem; }
+.info-offer { display: grid; gap: .3rem; align-content: start; padding: 1.1rem 1.2rem; background: #fff; border: 1px solid var(--line);
+  border-radius: 16px; box-shadow: var(--shadow); color: var(--ink); text-decoration: none; transition: border-color .15s, transform .15s; }
+.info-offer:hover { border-color: var(--green); transform: translateY(-2px); }
+.info-offer .muted { font-size: .9rem; line-height: 1.5; }
+.info-offer-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: var(--green-soft); color: var(--green); margin-bottom: .2rem; }
+.info-contact { display: flex; gap: .6rem; align-items: flex-start; margin: 0; padding: .9rem 1.1rem; border-radius: 14px;
+  background: var(--green-soft); color: var(--ink); line-height: 1.6; }
+.info-contact .ic { color: var(--green); margin-top: .3rem; }
+.info-contact a { color: var(--green-dark); font-weight: 600; overflow-wrap: anywhere; }
+.info-updated { margin: -.25rem .25rem 0; text-align: right; }
+@media (max-width: 560px) {
+  .info-body { padding: 1.15rem 1.1rem; }
+  .info-hero-icon { width: 56px; height: 56px; }
+  .info-hero-icon .ic { width: 26px; height: 26px; }
+}
+
+/* Footer: the page links get their own row under the school name and visitor count */
+.footer-links { order: 2; flex: 0 0 100%; justify-content: center; flex-wrap: wrap; gap: .15rem 1.3rem;
+  padding-top: .6rem; border-top: 1px solid rgba(255,255,255,.15); }
+/* Small phones: About Us stays in the ☰ menu and the footer, so Contact still fits in the top bar */
+@media (max-width: 479px) { .main-nav .nav-about { display: none; } }

@@ -5,6 +5,7 @@ import ResultsIndex from './ResultsIndex.jsx'
 import People from './People.jsx'
 import Home from './Home.jsx'
 import Contact from './Contact.jsx'
+import { About, Terms, Privacy } from './InfoPages.jsx'
 import { useNotices, formatNoticeDate } from './useNotices.js'
 import { LANGS, LangContext, initialLang, makeT } from './i18n.js'
 import Icon from './Icon.jsx'
@@ -16,11 +17,14 @@ const FbIcon = () => (
   <svg className="fb-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.23 2.68.23v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>
 )
 
-// Routes: #home, #results (all results, by year), #admission, #admission/1003, #admission/6/12 (class/roll)
+// Plain pages (no roll in the address)
+const PAGES = ['contact', 'about', 'terms', 'privacy']
+
+// Routes: #home, #about, #terms, #privacy, #contact, #results (all results, by year), #admission, #admission/1003, #admission/6/12 (class/roll)
 function parseHash() {
   const [tab = '', ...rest] = decodeURIComponent(window.location.hash.replace(/^#\/?/, '')).split('/')
   const valid = RESULTS.some((r) => r.id === tab)
-  if (tab === 'contact' || tab === 'results' || PEOPLE.some((p) => p.id === tab)) return { tab, roll: '' }
+  if (PAGES.includes(tab) || tab === 'results' || PEOPLE.some((p) => p.id === tab)) return { tab, roll: '' }
   return { tab: valid ? tab : 'home', roll: valid ? rest.join('/') : '' }
 }
 
@@ -241,6 +245,7 @@ export default function App() {
   // Menu order (public site): Home · Results ▾ · People ▾ · Contact
   const resultItems = resultTree(pick, t('allResults'))
   const contact = { href: '#contact', id: 'contact', label: t('contact') }
+  const about = { href: '#about', id: 'about', label: t('about') }
   const people = PEOPLE.map((p) => ({ ...p, href: `#${p.id}`, label: t(p.id) }))
   const peoplePage = PEOPLE.some((p) => p.id === route.tab)
 
@@ -248,7 +253,7 @@ export default function App() {
     document.documentElement.lang = lang
     const title = active ? `${pick(active.label)} — ${pick(SCHOOL.name)}`
       : route.tab === 'results' ? `${t('allResults')} — ${pick(SCHOOL.name)}`
-        : route.tab === 'contact' || peoplePage ? `${t(route.tab)} — ${pick(SCHOOL.name)}` : pick(SCHOOL.name)
+        : PAGES.includes(route.tab) || peoplePage ? `${t(route.tab)} — ${pick(SCHOOL.name)}` : pick(SCHOOL.name)
     // "Dev | …" on the dev server (npm run dev), so it isn't confused with the live site.
     document.title = import.meta.env.DEV ? `Dev | ${title}` : title
   }, [lang, active, pick, route.tab, t, peoplePage])
@@ -291,7 +296,9 @@ export default function App() {
                     <a key={l.id} href={l.href} className={`sub ${route.tab === l.id ? 'active' : ''}`}
                       onClick={() => setMenuOpen(false)}><Icon name={l.icon} /> {l.label}</a>
                   ))}
-                  <a href={contact.href} className={`sep ${route.tab === contact.id ? 'active' : ''}`}
+                  <a href={about.href} className={`sep ${route.tab === about.id ? 'active' : ''}`}
+                    onClick={() => setMenuOpen(false)}>{about.label}</a>
+                  <a href={contact.href} className={route.tab === contact.id ? 'active' : ''}
                     onClick={() => setMenuOpen(false)}>{contact.label}</a>
                 </div>
               )}
@@ -303,6 +310,7 @@ export default function App() {
             <a href={home.href} className={route.tab === home.id ? 'active' : ''}>{home.label}</a>
             <NavDropdown label={t('results')} items={resultItems} current={route.tab} />
             <NavDropdown label={t('people')} items={people} current={route.tab} />
+            <a href={about.href} className={`nav-about ${route.tab === about.id ? 'active' : ''}`}>{about.label}</a>
             <a href={contact.href} className={route.tab === contact.id ? 'active' : ''}>{contact.label}</a>
           </div>
         </nav>
@@ -312,6 +320,9 @@ export default function App() {
             ? <ResultPage key={active.id} config={active} roll={route.roll} onRoll={setRoll} />
             : route.tab === 'results' ? <ResultsIndex results={results} />
               : route.tab === 'contact' ? <Contact />
+              : route.tab === 'about' ? <About />
+              : route.tab === 'terms' ? <Terms />
+              : route.tab === 'privacy' ? <Privacy />
               : peoplePage ? <People page={route.tab} />
                 : <Home results={results} notices={notices || []} formatDate={(d) => formatNoticeDate(d, lang)} />}
         </main>
@@ -324,7 +335,10 @@ export default function App() {
             </p>
             <Visitors />
             <div className="footer-links">
+              <a href="#about">{t('about')}</a>
               <a href="#contact">{t('contact')}</a>
+              <a href="#terms">{t('terms')}</a>
+              <a href="#privacy">{t('privacy')}</a>
               {SCHOOL.facebook && (
                 <a href={SCHOOL.facebook} target="_blank" rel="noopener noreferrer" aria-label={t('facebook')}>
                   <FbIcon /> Facebook
