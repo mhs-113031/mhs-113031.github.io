@@ -1,0 +1,113 @@
+{
+  "albums": [
+    {
+      "id": "amy1rq0juxhg",
+      "title": {
+        "en": "Annual Examination 2026, Admission Test 2027, and Book Distribution Festival 2027",
+        "bn": "বার্ষিক পরীক্ষা ২০২৬, ভর্তি পরীক্ষা ২০২৭ এবং বই বিতরন উৎসব ২০২৭"
+      },
+      "date": "2026-12-24",
+      "photos": [
+        {
+          "id": "pmy1rt7oovuc",
+          "src": "gallery/photos/amy1rq0juxhg/pmy1rt7oovuc.jpg",
+          "thumb": "gallery/photos/amy1rq0juxhg/pmy1rt7oovuc-t.jpg",
+          "w": 1600,
+          "h": 900,
+          "caption": {
+            "en": "",
+            "bn": ""
+          }
+        },
+        {
+          "id": "pmy1rt75mr3z",
+          "src": "gallery/photos/amy1rq0juxhg/pmy1rt75mr3z.jpg",
+          "thumb": "gallery/photos/amy1rq0juxhg/pmy1rt75mr3z-t.jpg",
+          "w": 1344,
+          "h": 756,
+          "caption": {
+            "en": "",
+            "bn": ""
+          }
+        },
+        {
+          "id": "pmy1rt77z6zr",
+          "src": "gallery/photos/amy1rq0juxhg/pmy1rt77z6zr.jpg",
+          "thumb": "gallery/photos/amy1rq0juxhg/pmy1rt77z6zr-t.jpg",
+          "w": 1344,
+          "h": 756,
+          "caption": {
+            "en": "",
+            "bn": ""
+          }
+        },
+        {
+          "id": "pmy1rt7b0ekd",
+          "src": "gallery/photos/amy1rq0juxhg/pmy1rt7b0ekd.jpg",
+          "thumb": "gallery/photos/amy1rq0juxhg/pmy1rt7b0ekd-t.jpg",
+          "w": 1344,
+          "h": 756,
+          "caption": {
+            "en": "",
+            "bn": ""
+          }
+        },
+        {
+          "id": "pmy1rt7did39",
+          "src": "gallery/photos/amy1rq0juxhg/pmy1rt7did39.jpg",
+          "thumb": "gallery/photos/amy1rq0juxhg/pmy1rt7did39-t.jpg",
+          "w": 1344,
+          "h": 756,
+          "caption": {
+            "en": "",
+            "bn": ""
+          }
+        },
+        {
+          "id": "pmy1rt7fgtwq",
+          "src": "gallery/photos/amy1rq0juxhg/pmy1rt7fgtwq.jpg",
+          "thumb": "gallery/photos/amy1rq0juxhg/pmy1rt7fgtwq-t.jpg",
+          "w": 1344,
+          "h": 756,
+          "caption": {
+            "en": "",
+            "bn": ""
+          }
+        },
+        {
+          "id": "pmy1rt7hflav",
+          "src": "gallery/photos/amy1rq0juxhg/pmy1rt7hflav.jpg",
+          "thumb": "gallery/photos/amy1rq0juxhg/pmy1rt7hflav-t.jpg",
+          "w": 1344,
+          "h": 756,
+          "caption": {
+            "en": "",
+            "bn": ""
+          }
+        },
+        {
+          "id": "pmy1rt7xorek",
+          "src": "gallery/photos/amy1rq0juxhg/pmy1rt7xorek.jpg",
+          "thumb": "gallery/photos/amy1rq0juxhg/pmy1rt7xorek-t.jpg",
+          "w": 1600,
+          "h": 900,
+          "caption": {
+            "en": "",
+            "bn": ""
+          }
+        },
+        {
+          "id": "pmy1rt83kh4t",
+          "src": "gallery/photos/amy1rq0juxhg/pmy1rt83kh4t.jpg",
+          "thumb": "gallery/photos/amy1rq0juxhg/pmy1rt83kh4t-t.jpg",
+          "w": 1600,
+          "h": 900,
+          "caption": {
+            "en": "",
+            "bn": ""
+          }
+        }
+      ]
+    }
+  ]
+}
