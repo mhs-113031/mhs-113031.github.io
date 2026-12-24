@@ -1,14 +1,18 @@
 // Admin: the blog. Review students' posts (approve, send back with a note, delete), write school
 // posts, and edit or remove published posts. Posts live in Firebase; cover photos are uploaded
 // to GitHub (public/blog/covers/) and appear after the website updates.
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import Icon from '../Icon.jsx'
 import Beta from '../Beta.jsx'
 import Confirm from './Confirm.jsx'
 import FirebaseGate from './FirebaseGate.jsx'
 import { fbAdmin, classLabel, loadStudents } from './communityApi.js'
 import { db, SERVER_TIME } from '../community/firebase.js'
-import { list, checkPost, newPostId, TITLE_MAX, BODY_MAX } from '../community/blog.js'
+import { list, checkPost, newPostId, cleanBody, TITLE_MAX } from '../community/blog.js'
+import { plainToHtml } from '../community/richText.js'
+import { isPresetCover } from '../community/covers.js'
+import { parseBody } from '../pages.js'
+import CoverPicker from '../community/CoverPicker.jsx'
 import { PostBody } from '../community/Blog.jsx'
 import { commitFiles } from './github.js'
 import { shrinkImage, dataUrlBase64 } from './images.js'
@@ -16,13 +20,15 @@ import { SCHOOL } from '../config.js'
 import './pagesEditor.css'
 import './galleryEditor.css'
 import './communityAdmin.css'
+import '../community/community.css'
 
 const when = (ms) => (ms ? new Date(ms).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Dhaka' }) : '')
 const LEN = { titleLen: 'Title: 3–150 characters.', bodyLen: 'Text: 20–20,000 characters.' }
 const COVER_DIR = 'blog/covers'
+const RichEditor = lazy(() => import('../community/RichEditor.jsx'))
 
 function PostEditor({ initial, onSave, onCancel, withCover }) {
-  const [p, setP] = useState(() => ({ title: '', body: '', author: SCHOOL.name?.en || '', ...initial }))
+  const [p, setP] = useState(() => ({ title: '', author: SCHOOL.name?.en || '', ...initial, body: plainToHtml(initial.body || '', parseBody), cover: initial.cover || '' }))
   const [cover, setCover] = useState(null) // { url } new photo
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -36,22 +42,25 @@ function PostEditor({ initial, onSave, onCancel, withCover }) {
     const bad = checkPost(p.title, p.body)
     if (bad) { setErr(LEN[bad]); return }
     setBusy(true); setErr('')
-    try { await onSave({ ...p, title: p.title.trim(), body: p.body.trim(), author: (p.author || '').trim() }, cover) } catch (x) { setErr(x.message); setBusy(false) }
+    try { await onSave({ ...p, title: p.title.trim(), body: cleanBody(p.body), author: (p.author || '').trim() }, cover) } catch (x) { setErr(x.message); setBusy(false) }
   }
   return (
     <section className="card ge-fields">
       <label className="ge-date ba-wide"><small>Title</small><input maxLength={TITLE_MAX} value={p.title} onChange={(e) => setP({ ...p, title: e.target.value })} /></label>
-      <label className="ge-date ba-wide"><small>Text · empty line = new paragraph, “- ” = bullet point</small>
-        <textarea rows={14} maxLength={BODY_MAX} value={p.body} onChange={(e) => setP({ ...p, body: e.target.value })} /></label>
+      <div className="ge-date ba-wide"><small>Text</small>
+        <Suspense fallback={<p className="muted">Loading editor…</p>}>
+          <RichEditor value={p.body} onChange={(body) => setP((o) => ({ ...o, body }))} label="Post text" />
+        </Suspense>
+      </div>
       <label className="ge-date ba-wide"><small>Author shown on the post</small><input maxLength={60} value={p.author || ''} onChange={(e) => setP({ ...p, author: e.target.value })} /></label>
-      {withCover && (
-        <div className="ba-cover">
-          {(cover || p.cover) && <img src={cover ? cover.url : `../${p.cover}`} alt="" />}
-          <label className="ge-add secondary-like"><Icon name="camera" /> {cover || p.cover ? 'Change cover photo' : 'Add a cover photo (optional)'}
-            <input type="file" accept="image/*" hidden onChange={pick} /></label>
-          {(cover || p.cover) && <button className="link-btn" onClick={() => { setCover(null); setP({ ...p, cover: '' }) }}>Remove cover</button>}
-        </div>
-      )}
+      <CoverPicker base="../" value={cover ? 'upload' : p.cover} onChange={(v) => { setCover(null); setP({ ...p, cover: v }) }}
+        extra={withCover && (
+          <label className={`cp-item ${cover || (p.cover && !isPresetCover(p.cover)) ? 'on' : ''}`}>
+            <input type="file" accept="image/*" onChange={pick} />
+            <span className="cp-thumb">{cover ? <img src={cover.url} alt="" /> : p.cover && !isPresetCover(p.cover) ? <img src={`../${p.cover}`} alt="" /> : <Icon name="upload" />}</span>
+            <small>{cover || (p.cover && !isPresetCover(p.cover)) ? 'Your photo' : 'Upload a photo'}</small>
+          </label>
+        )} />
       {err && <p className="alert bad">{err}</p>}
       <div className="a-row ba-actions">
         <button className="secondary" onClick={onCancel}>Cancel</button>
@@ -101,6 +110,7 @@ function BlogPanel() {
       [`blog/published/${post.id}`]: {
         title: edited.title, body: edited.body, area: 'student', author: (edited.author || st.name || 'Student').slice(0, 60),
         authorClass: st.role === 'ex' ? 'ex' : st.class || '', authorUid: post.uid, createdAt: post.createdAt || SERVER_TIME, publishedAt: SERVER_TIME,
+        ...(isPresetCover(edited.cover) ? { cover: edited.cover } : {}),
       },
       [`blog/pending/${post.uid}/${post.id}`]: null,
     } })
@@ -203,11 +213,12 @@ function BlogPanel() {
                     return (
                       <li key={`${p.uid}/${p.id}`} className="card ba-review">
                         <header>
+                          {p.cover && <img className="ba-review-cover" src={`../${p.cover}`} alt="" />}
                           <h3>{p.title}</h3>
                           <small className="muted">{st ? `${st.name} (@${st.username}) · ${classLabel(st)}${st.verified ? '' : ' · NOT VERIFIED'}` : 'Account removed'} · {when(p.updatedAt || p.createdAt)}</small>
                           {p.note && <p className="small"><b>Your note:</b> {p.note}</p>}
                         </header>
-                        <div className="ba-text"><PostBody text={p.body} /></div>
+                        <div className="ba-text cm-text"><PostBody text={p.body} /></div>
                         <div className="a-row ba-actions">
                           <button className="danger-outline" onClick={() => setModal({ removePending: p })}><Icon name="trash" /> Delete</button>
                           {tab === 'review' && <button className="secondary" onClick={() => { setNote(''); setModal({ reject: p }) }}>Send back</button>}

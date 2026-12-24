@@ -1,23 +1,36 @@
 // Blog: #blog (school posts and the students' corner), #blog/<id> (one post).
-// Text is shown as plain paragraphs and bullet points (never as HTML).
-import { useState } from 'react'
+// Post text is rich text (a safe subset, see richText.js) or older plain text; never raw HTML.
+import { createElement, Fragment, useState } from 'react'
 import Icon from '../Icon.jsx'
 import { ENABLED } from './firebase.js'
 import { usePublished } from './blog.js'
 import { useSession } from './session.js'
 import { parseBody } from '../pages.js'
+import { isHtml, richTree, plainText, VOID_TAGS } from './richText.js'
 import { useS } from './strings.js'
 import Beta from '../Beta.jsx'
 import './community.css'
 
+// A post's text: rich (a safe subset of HTML, see richText.js) or the older plain-text format.
+// Built as React elements, never inserted as raw HTML.
+function toReact(nodes, key = 'n') {
+  return nodes.map((n, i) => {
+    const k = `${key}-${i}`
+    if (typeof n === 'string') return <Fragment key={k}>{n}</Fragment>
+    if (VOID_TAGS.has(n.tag)) return createElement(n.tag, { key: k })
+    const props = n.tag === 'a' ? { key: k, href: n.href, target: '_blank', rel: 'noopener noreferrer nofollow ugc' } : { key: k }
+    return createElement(n.tag, props, ...toReact(n.children, k))
+  })
+}
 export function PostBody({ text }) {
+  if (isHtml(text)) return <>{toReact(richTree(text))}</>
   return parseBody(text || '').map((b, i) => (b.li
     ? <ul key={i}>{b.li.map((x, j) => <li key={j}>{x}</li>)}</ul>
     : <p key={i}>{b.p}</p>))
 }
 
 const excerpt = (text, n = 180) => {
-  const t = String(text || '').replace(/^\s*[-•*]\s+/gm, '').replace(/\s+/g, ' ').trim()
+  const t = plainText(text).replace(/^\s*[-•*]\s+/gm, '').replace(/\s+/g, ' ').trim()
   return t.length > n ? `${t.slice(0, n).replace(/\s\S*$/, '')}…` : t
 }
 

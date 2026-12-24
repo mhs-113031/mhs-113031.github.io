@@ -1,16 +1,22 @@
 // Student accounts: #login, #signup, and the student area #account (overview),
 // #account/posts, #account/write, #account/write/<id> (edit a post), #account/settings.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { SCHOOL } from '../config.js'
 import Icon from '../Icon.jsx'
 import Beta from '../Beta.jsx'
 import { ENABLED, signIn, signUp, changePassword, deleteOwnAccount, usernameFree, USERNAME_RE, normalUsername } from './firebase.js'
 import { student, useSession, useProfile } from './session.js'
-import { myPending, savePending, deletePending, checkPost, newPostId, usePublished, clearBlogCache, TITLE_MAX, BODY_MAX } from './blog.js'
+import { myPending, savePending, deletePending, checkPost, newPostId, usePublished, clearBlogCache, TITLE_MAX } from './blog.js'
+import { plainText, plainToHtml } from './richText.js'
+import { parseBody } from '../pages.js'
+import CoverPicker from './CoverPicker.jsx'
 import { PostBody } from './Blog.jsx'
 import { useS } from './strings.js'
 import { useT } from '../i18n.js'
 import './community.css'
+
+// The editor is loaded only when a student opens Write.
+const RichEditor = lazy(() => import('./RichEditor.jsx'))
 
 const CLASSES = ['6', '7', '8', '9', '10']
 const SECTIONS = ['science', 'humanities', 'commerce']
@@ -434,23 +440,30 @@ function Posts({ profile, posts, onDelete }) {
 }
 
 function Write({ session, profile, posts, editId, onSaved }) {
+  const { s } = useS()
+  if (!profile.verified) return <section className="card cm-empty"><Icon name="lock" /><p>{s('waitingWrite')}</p></section>
+  if (editId && !posts) return <section className="card"><p className="muted">{s('loading')}</p></section>
+  const existing = editId ? posts.find((p) => p.id === editId && p.st !== 'published') : null
+  if (editId && !existing) return <section className="card"><p className="muted">{s('notFound')}</p></section>
+  // The form starts once the post to edit is known, so its text fills the editor.
+  return <WriteForm session={session} existing={existing} onSaved={onSaved} />
+}
+
+function WriteForm({ session, existing, onSaved }) {
   const { s, num } = useS()
-  const existing = editId ? posts?.find((p) => p.id === editId && p.st !== 'published') : null
   const [title, setTitle] = useState(existing?.title || '')
-  const [body, setBody] = useState(existing?.body || '')
+  const [body, setBody] = useState(() => plainToHtml(existing?.body || '', parseBody))
+  const [cover, setCover] = useState(existing?.cover || '')
   const [tab, setTab] = useState('write')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  if (!profile.verified) return <section className="card cm-empty"><Icon name="lock" /><p>{s('waitingWrite')}</p></section>
-  if (editId && !posts) return <section className="card"><p className="muted">{s('loading')}</p></section>
-  if (editId && !existing) return <section className="card"><p className="muted">{s('notFound')}</p></section>
   const submit = async (e) => {
     e.preventDefault()
     const bad = checkPost(title, body)
     if (bad) { setErr(s(bad)); return }
     setBusy(true); setErr('')
     try {
-      await savePending(student, session.uid, existing?.id || newPostId(), { title, body }, existing)
+      await savePending(student, session.uid, existing?.id || newPostId(), { title, body, cover }, existing)
       onSaved(s('sent'))
     } catch (x) { setErr(x.message); setBusy(false) }
   }
@@ -464,16 +477,20 @@ function Write({ session, profile, posts, editId, onSaved }) {
         ))}
       </div>
       {tab === 'write' ? (
-        <textarea className="cm-body-input" aria-label={s('postBody')} placeholder={s('postBody')} rows={14} maxLength={BODY_MAX} value={body} onChange={(e) => setBody(e.target.value)} />
+        <Suspense fallback={<div className="re-box"><div className="re-content" aria-busy="true" /></div>}>
+          <RichEditor value={body} onChange={setBody} label={s('postBody')} />
+        </Suspense>
       ) : (
         <div className="cm-preview cm-text">
+          {cover && <img className="cm-cover" src={`./${cover}`} alt="" />}
           <h2>{title || <span className="muted">{s('postTitle')}</span>}</h2>
-          {body.trim() ? <PostBody text={body} /> : <p className="muted">{s('postBody')}</p>}
+          {plainText(body).trim() ? <PostBody text={body} /> : <p className="muted">{s('postBody')}</p>}
         </div>
       )}
+      <CoverPicker value={cover} onChange={setCover} />
       <div className="cm-write-foot">
         <small className="muted">{s('postHint')}</small>
-        <small className="muted cm-count">{s('chars', { n: num(body.trim().length) })}</small>
+        <small className="muted cm-count">{s('chars', { n: num(plainText(body).trim().length) })}</small>
       </div>
       {err && <p className="alert bad" role="alert">{err}</p>}
       <div className="cm-two">

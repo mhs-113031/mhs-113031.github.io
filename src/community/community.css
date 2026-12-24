@@ -242,3 +242,15 @@ button.cm-logout:hover { background: rgba(255,255,255,.22); }
 .alert.warn { background: var(--amber-soft); color: #5c3500; }
 .cm-form .cm-beta { font-size: .9rem; }
 .cm-beta .beta-tag { margin: 0 .3rem 0 0; }
+
+/* Rich post text (editor and published posts) */
+.cm-text h2 { font-size: 1.35rem; margin: 1.1rem 0 .4rem; }
+.cm-text h3 { font-size: 1.12rem; margin: 1rem 0 .35rem; }
+.cm-text p { margin: 0 0 .75rem; }
+.cm-text ul, .cm-text ol { padding-left: 1.4rem; margin: 0 0 .75rem; }
+.cm-text li p { margin: 0 0 .25rem; }
+.cm-text blockquote { margin: .8rem 0; padding: .5rem 1rem; border-left: 4px solid var(--green); background: var(--green-soft); border-radius: 0 10px 10px 0; color: var(--green-dark); }
+.cm-text blockquote p:last-child { margin-bottom: 0; }
+.cm-text a { color: var(--green); text-decoration: underline; }
+.cm-text hr { border: 0; border-top: 1px solid var(--line); margin: 1rem 0; }
+

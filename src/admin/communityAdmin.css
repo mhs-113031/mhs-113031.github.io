@@ -26,3 +26,4 @@ label.ge-add.secondary-like:hover { background: var(--green-soft); }
 .ba-review header p { margin: .3rem 0 0; }
 .ba-text { max-height: 22rem; overflow: auto; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 10px; background: #fafcfb; overflow-wrap: anywhere; }
 .ba-text p { margin: 0 0 .6rem; line-height: 1.6; }
+.ba-review-cover { width: 100%; max-width: 320px; aspect-ratio: 1200 / 630; object-fit: cover; border-radius: 10px; display: block; margin-bottom: .5rem; }

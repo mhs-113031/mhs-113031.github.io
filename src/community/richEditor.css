@@ -1,0 +1,19 @@
+/* Rich text editor (RichEditor.jsx) */
+.re-box { border: 1.5px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; }
+.re-box:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(0, 105, 76, .14); }
+.re-toolbar { display: flex; flex-wrap: wrap; gap: 2px; padding: .35rem; background: #f5f8f6; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
+.re-toolbar button { width: 2.25rem; height: 2.25rem; padding: 0; display: grid; place-items: center; border-radius: 8px; background: transparent;
+  border: 0; color: var(--ink); font-size: 1.05rem; box-shadow: none; }
+.re-toolbar button:hover:not(:disabled) { background: #e3ebe7; }
+.re-toolbar button.on { background: var(--green); color: #fff; }
+.re-toolbar button:disabled { opacity: .35; cursor: default; }
+.re-sep { width: 1px; margin: .3rem .2rem; background: var(--line); }
+.re-linkbar { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; padding: .5rem; border-bottom: 1px solid var(--line); background: #fffbea; }
+.re-linkbar input { flex: 1 1 14rem; min-width: 0; font: inherit; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: 8px; }
+.re-linkbar button { padding: .45rem .8rem; border-radius: 8px; font-size: .88rem; display: inline-flex; gap: .3rem; align-items: center; }
+.re-linkbar .re-x { padding: .45rem .55rem; }
+.re-linkbar .cm-err { flex-basis: 100%; }
+.re-content { min-height: 16rem; max-height: 65vh; overflow-y: auto; padding: .8rem 1rem; outline: none; line-height: 1.7; overflow-wrap: anywhere; }
+.re-content > :first-child { margin-top: 0; }
+.re-content p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #98a6a0; float: left; height: 0; pointer-events: none; }
+
