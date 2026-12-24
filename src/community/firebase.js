@@ -125,6 +125,11 @@ export const USERNAME_RE = /^[a-z0-9_.]{3,20}$/
 export const normalUsername = (u) => String(u || '').trim().toLowerCase()
 const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 16)
 
+// Is a username free? (true / false; throws when offline)
+export async function usernameFree(username) {
+  return !(await db(`usernames/${normalUsername(username)}`))
+}
+
 // Create a student account and its profile (verified: false). -> session
 export async function signUp(store, username, password, profile) {
   const name = normalUsername(username)

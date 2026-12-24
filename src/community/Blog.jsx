@@ -22,10 +22,10 @@ const excerpt = (text, n = 180) => {
 }
 
 function Byline({ p }) {
-  const { s, date } = useS()
+  const { s, date, num } = useS()
   return (
     <small className="muted cm-byline">
-      {p.author && <>{s('by')} <b>{p.author}</b>{p.authorClass && ` · ${p.authorClass === 'ex' ? s('exStudent') : s('classN', { c: p.authorClass })}`} · </>}
+      {p.author && <>{s('by')} <b>{p.author}</b>{p.authorClass && ` · ${p.authorClass === 'ex' ? s('exStudent') : s('classN', { c: num(p.authorClass) })}`} · </>}
       {date(p.publishedAt)}
     </small>
   )

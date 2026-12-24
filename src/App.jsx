@@ -299,7 +299,8 @@ export default function App() {
             </a>
             <div className="header-tools">
               <a className={`me-link no-print ${['account', 'login', 'signup'].includes(route.tab) ? 'active' : ''}`} href={me.href}
-                aria-label={me.label} title={`${me.label} (${t('beta')})`}><Icon name="user" /></a>
+                aria-label={me.label} title={`${me.label} (${t('beta')})`}>
+                {session?.username ? <b className="me-initial">{session.username.charAt(0).toUpperCase()}</b> : <Icon name="user" />}</a>
               <LangSwitch lang={lang} setLang={setLang} />
               <button type="button" className={`burger no-print ${navHidden ? 'show' : ''}`}
                 aria-label={t('menu')} aria-expanded={showMenu} aria-controls="burger-menu"
